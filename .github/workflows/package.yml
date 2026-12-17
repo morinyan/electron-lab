@@ -1,5 +1,22 @@
 name: Build release installers
 on:
+  pull_request:
+    paths:
+      - .github/workflows/package.yml
+      - package.json
+      - package-lock.json
+      - electron-builder*.yml
+      - scripts/release*
+      - scripts/prepare-release*
+      - scripts/verify-release*
+      - scripts/generate-icons.mjs
+      - electron/**
+      - src/**
+      - shared/**
+      - build/**
+      - tests/release.test.ts
+      - electron.vite.config.ts
+      - index.html
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -16,8 +33,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: installers-${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
-  cancel-in-progress: false
+  group: installers-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref_name) || inputs.tag }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   version:
     runs-on: ubuntu-24.04
@@ -25,20 +42,29 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
+      ref: ${{ steps.version.outputs.ref }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ github.event_name == 'push' && github.ref || format('refs/tags/{0}', inputs.tag) }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || (github.event_name == 'push' && github.ref) || format('refs/tags/{0}', inputs.tag) }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Validate stable tag and package version
+      - name: Validate source version or exact stable tag
         id: version
-        run: node scripts/prepare-release.mjs --tag "$RELEASE_TAG" --validate-only --github-output
+        shell: bash
+        run: |
+          BUILD_REF="$(git rev-parse HEAD)"
+          if [ "$EVENT_NAME" = 'pull_request' ]; then
+            node scripts/prepare-release.mjs --source-only --source-ref "$BUILD_REF" --github-output
+          else
+            node scripts/prepare-release.mjs --tag "$RELEASE_TAG" --source-ref "$BUILD_REF" --validate-only --github-output
+          fi
         env:
+          EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
   build:
     needs: version
@@ -66,7 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: refs/tags/${{ needs.version.outputs.tag }}
+          ref: ${{ needs.version.outputs.ref }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -78,7 +104,7 @@ jobs:
       - run: npm run build
       - run: npm run icons
       - name: Build without publishing
-        if: inputs.signing_mode != 'mac-signed' || matrix.platform != 'mac'
+        if: github.event_name != 'workflow_dispatch' || inputs.signing_mode != 'mac-signed' || matrix.platform != 'mac'
         run: node scripts/release.mjs "$RELEASE_PLATFORM" "$RELEASE_ARCH"
         shell: bash
         env:
@@ -107,23 +133,23 @@ jobs:
         env:
           RELEASE_PLATFORM: ${{ matrix.platform }}
           RELEASE_ARCH: ${{ matrix.arch }}
-          SIGNING_MODE: ${{ inputs.signing_mode || 'unsigned' }}
+          SIGNING_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.signing_mode || 'unsigned' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-${{ matrix.platform }}-${{ matrix.arch }}
           path: release-stage/
           if-no-files-found: error
           retention-days: 14
-  draft:
+  aggregate:
     needs: [version, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: refs/tags/${{ needs.version.outputs.tag }}
+          ref: ${{ needs.version.outputs.ref }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -137,6 +163,25 @@ jobs:
           merge-multiple: false
       - name: Verify every target and merge update metadata
         run: node scripts/release-collect.mjs --directory release-artifacts --output release-assets
+      - name: Keep verified installers for PR review or release preparation
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verified-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
+  draft:
+    if: github.event_name != 'pull_request'
+    needs: [version, aggregate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-release-assets
+          path: release-assets
       - name: Create or refresh draft release
         shell: bash
         env:
@@ -151,10 +196,3 @@ jobs:
           fi
           gh release edit "$RELEASE_TAG" --notes-file release-assets/RELEASE_NOTES.md
           gh release upload "$RELEASE_TAG" release-assets/* --clobber
-      - name: Keep verified release artifacts before publication
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: verified-release-assets
-          path: release-assets/
-          if-no-files-found: error
-          retention-days: 14

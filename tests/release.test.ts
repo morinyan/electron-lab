@@ -106,6 +106,80 @@ test('release preparation refuses package and lockfile version divergence', asyn
     await rm(root, { recursive: true, force: true });
   }
 });
+test('PR source previews derive a stable version without creating or requiring a release tag', async () => {
+  const root = await fixture();
+  try {
+    const sourceRef = 'a'.repeat(40);
+    const result = await prepareRelease({
+      root,
+      sourceOnly: true,
+      sourceRef,
+      signingMode: 'mac-signed',
+    });
+    assert.equal(result.tag, 'v1.2.3');
+    assert.equal(result.ref, sourceRef);
+    assert.equal(result.marker.macSigned, false);
+    await assert.rejects(readFile(path.join(root, 'build/release-policy.json'), 'utf8'));
+    await assert.rejects(
+      prepareRelease({ root, sourceOnly: true, tag: 'v1.2.3' }),
+      /do not accept/,
+    );
+    await assert.rejects(
+      prepareRelease({ root, sourceOnly: true, sourceRef: 'refs/heads/untrusted' }),
+      /full commit SHA/,
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+test('PR installer jobs cannot gain publishing permissions or signing secrets', async () => {
+  const workflow = load(await readFile('.github/workflows/package.yml', 'utf8')) as {
+    on: Record<string, unknown>;
+    permissions: Record<string, string>;
+    jobs: Record<
+      string,
+      {
+        if?: string;
+        permissions?: Record<string, string>;
+        needs?: string[];
+        steps: {
+          if?: string;
+          uses?: string;
+          env?: Record<string, string>;
+          with?: Record<string, string>;
+          run?: string;
+        }[];
+      }
+    >;
+  };
+  assert.ok(workflow.on.pull_request);
+  assert.equal(workflow.permissions.contents, 'read');
+  const writers = Object.entries(workflow.jobs).filter(
+    ([, job]) => job.permissions?.contents === 'write',
+  );
+  assert.deepEqual(
+    writers.map(([id]) => id),
+    ['draft'],
+  );
+  assert.equal(workflow.jobs.draft.if, "github.event_name != 'pull_request'");
+  assert.deepEqual(workflow.jobs.draft.needs, ['version', 'aggregate']);
+  assert.equal(workflow.jobs.aggregate.permissions?.contents, 'read');
+  assert.ok(
+    workflow.jobs.aggregate.steps.some((step) => step.with?.name === 'verified-release-assets'),
+  );
+  for (const [id, job] of Object.entries(workflow.jobs))
+    for (const step of job.steps) {
+      if (Object.values(step.env || {}).some((value) => value.includes('secrets.'))) {
+        assert.equal(id, 'build');
+        assert.ok(step.if?.includes("github.event_name == 'workflow_dispatch'"));
+      }
+      if (Object.keys(step.env || {}).includes('GH_TOKEN')) assert.equal(id, 'draft');
+    }
+  assert.ok(workflow.jobs.version.steps.some((step) => step.run?.includes('--source-only')));
+  assert.ok(
+    workflow.jobs.build.steps.some((step) => step.with?.ref === '${{ needs.version.outputs.ref }}'),
+  );
+});
 test('installer metadata checks real SHA512 bytes and rejects traversal or unavailable update formats', async () => {
   const root = await fixture();
   try {

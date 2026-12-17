@@ -5,7 +5,7 @@
 | 检查                  | 实际结果                                                                         |
 | --------------------- | -------------------------------------------------------------------------------- |
 | TypeScript 与源码格式 | npm run typecheck、format:check 通过                                             |
-| 核心测试              | 47 项通过；原有安全/数据/Worker、19 项更新策略与 7 项发布聚合测试                |
+| 核心测试              | 49 项通过；原有安全/数据/Worker、19 项更新策略与 9 项发布/权限测试               |
 | Electron E2E          | 15 项通过；从 lab://app 加载真正的桌面应用                                       |
 | 笔记多窗口            | 不同文档并发按 ID 合并；真实 650ms 自动保存；删除后的迟到更新拒绝                |
 | 原生菜单              | 菜单新建唯一笔记，主窗选中新文档，独立笔记窗保留原文档                           |
@@ -43,3 +43,5 @@ npm run test:package
 - 新的 macOS arm64 DMG / ZIP 已生成，latest-mac.yml 的每个安装文件 SHA512 与实际字节匹配，release-policy 的 macSigned 为 false。
 - 五目标云端安装包工作流与草稿发布配置已完成；是否已在 GitHub 运行以对应 PR / Actions 的实时结果为准，配置存在不能代替运行通过。
 - 可选 Developer ID 签名和 Apple 公证模式未使用真实凭据执行，Windows / Linux 的最终下载安装与各平台系统安全策略仍需对应终端验证。
+
+GitHub 草稿 PR #1 的第二轮 CI（run 50010344854）已经全部通过：macOS arm64、Windows x64、Linux x64 的检查与目录包，以及 macOS 真实 Electron 的 15 项回归。新的 PR 五目标完整安装包构建结果以实时 Actions 为准。

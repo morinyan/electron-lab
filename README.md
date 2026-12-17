@@ -121,7 +121,7 @@ flowchart LR
 - Windows 使用 NSIS 更新链；Linux 自动安装仅适用于实际 AppImage。DEB 与开发模式使用手动 / 学习路径。
 - 填写自定义更新地址时，使用 generic feed；清空该地址恢复 GitHub 默认源。本机 update:server 保留用于教学。
 
-工作流在官方托管的对应平台 runner 上构建 macOS arm64 / x64、Windows x64、Linux x64 / arm64。安装文件、blockmap 和平台元数据经过汇总校验，再创建 **Release 草稿**；不会直接公开发布。
+工作流在官方托管的对应平台 runner 上构建 macOS arm64 / x64、Windows x64、Linux x64 / arm64。安装文件、blockmap 和平台元数据经过汇总校验，PR 会生成只读的安装包附件用于验证；标签或手动发行才创建 **Release 草稿**，不会直接公开发布。
 
 维护者准备发行时先保持 package.json 与锁文件版本一致，再推送匹配的稳定 vX.Y.Z 标签。等待完整构建成功，检查草稿附件与发行说明，最后在 GitHub 发布。具体命令、首发步骤、可选签名配置和失败恢复见 [GitHub Releases 指南](docs/GITHUB_RELEASES.md)。
 

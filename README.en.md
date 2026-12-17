@@ -82,7 +82,7 @@ The default provider is the public morinyan/electron-lab GitHub Releases reposit
 
 Only public stable releases are selected. Missing releases, assets, and metadata are reported rather than treated as successful updates. Automatic startup checking is opt-in; download and installation require separate confirmation.
 
-The release workflow builds macOS arm64 / x64, Windows x64, and Linux x64 / arm64 on matching hosted runners. It validates artifacts, hashes, versions, and update metadata, then creates a **draft** GitHub Release. A maintainer reviews and publishes it. Pull requests do not receive publishing or signing secrets.
+The release workflow builds macOS arm64 / x64, Windows x64, and Linux x64 / arm64 on matching hosted runners. It validates artifacts, hashes, versions, and update metadata, uploads read-only preview installers for PRs, and creates a **draft** GitHub Release only for tag/manual release runs. A maintainer reviews and publishes it. Pull requests do not receive publishing or signing secrets.
 
 See [GitHub Releases](docs/GITHUB_RELEASES.md) for matching version tags, first-release setup, optional signing, and failure recovery. Fork maintainers must update repository identity and links so their builds query their own releases.
 

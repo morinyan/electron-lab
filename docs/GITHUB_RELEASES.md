@@ -20,6 +20,8 @@ Draft Release 不对公开客户端可见。首个版本公开前，客户端提
 
 ### 安装包与草稿
 
+普通 PR 会从完整 head SHA 运行五目标安装包与只读聚合，上传 verified-release-assets 供下载检查。PR 不需要版本 tag，不读取签名 secrets，不拥有写权限，不创建或刷新 Release。该产物是源码预览，不能当成已公开的稳定发行版。
+
 .github/workflows/package.yml 在 v* tag 推送时运行，也可在 Actions 中手动选择一个已经存在的稳定 tag。版本必须完全符合 vX.Y.Z 并与 package.json 以及 package-lock.json 的两个根版本相同。当前仅支持 stable 版本，预发行渠道需要另行设计。
 
 | 平台    | 架构  | GitHub Hosted Runner | 产物          |
@@ -32,7 +34,7 @@ Draft Release 不对公开客户端可见。首个版本公开前，客户端提
 
 这些 label 已在 GitHub 官方 runner-images 文档核查，使用常规 runner，不要求 larger runner。平台支持范围不等于本次已在这些云机器实测；runner 生命周期与免费额度仍以仓库当前计划为准。
 
-每个构建作业使用 --publish never，只有五份构建全部成功后，聚合作业才能获得 contents:write。它重新校验 staging SHA256、metadata 中的 SHA512、文件名和版本，生成 SHA256SUMS.txt 与 release-manifest.json，再调用 GitHub CLI 创建或刷新草稿。授权使用 GitHub 自动提供的 github.token，不需要 PAT。
+每个构建作业使用 --publish never，只有五份构建全部成功后，只读聚合作业重新校验 staging SHA256、metadata 中的 SHA512、文件名和版本，生成 SHA256SUMS.txt 与 release-manifest.json，并上传 verified-release-assets。只有标签/手动发行的独立草稿作业拥有 contents:write，使用 GitHub 自动提供的 github.token，不需要 PAT；PR 明确跳过该作业。
 
 工作流始终保留 draft 状态。维护者检查下载、系统启动、发布说明和平台行为后，在 GitHub Release 页面点击 Publish release。刷新已公开版本会被拒绝；已发布资产不能由重跑流程悄悄替换。
 
