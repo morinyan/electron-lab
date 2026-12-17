@@ -1,0 +1,7 @@
+# 正式发布时继承教学配置，显式选择签名身份与真实更新服务。
+extends: ./electron-builder.yml
+mac:
+  identity: Developer ID Application
+publish:
+  provider: generic
+  url: ${env.ELECTRON_LAB_UPDATE_URL}

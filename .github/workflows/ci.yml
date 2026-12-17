@@ -1,0 +1,32 @@
+name: Check the classroom
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run electron:install
+      - run: npm run check
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm run pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: electron-lab-${{ runner.os }}-directory
+          path: release/
+          retention-days: 7

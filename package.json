@@ -1,0 +1,60 @@
+{
+  "name": "electron-lab",
+  "version": "1.0.0",
+  "description": "Electron Lab — 可交互的桌面应用开发课堂",
+  "main": "dist-electron/main.cjs",
+  "author": "Electron Lab",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "dev:web": "vite --host 127.0.0.1 --port 5173",
+    "build": "npm run typecheck && electron-vite build && node scripts/verify-build.mjs",
+    "electron:install": "install-electron",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "test:ui": "node scripts/verify-ui.mjs",
+    "test:package": "node scripts/verify-package.mjs",
+    "check": "npm run typecheck && npm test",
+    "icons": "node scripts/generate-icons.mjs",
+    "pack": "npm run build && npm run icons && electron-builder --dir",
+    "dist": "npm run build && npm run icons && electron-builder --publish never",
+    "dist:mac": "npm run build && npm run icons && electron-builder --mac --publish never",
+    "dist:win": "npm run build && npm run icons && electron-builder --win --publish never",
+    "dist:linux": "npm run build && npm run icons && electron-builder --linux --publish never",
+    "update:server": "node scripts/update-server.mjs",
+    "dist:release": "npm run build && npm run icons && node scripts/release.mjs",
+    "start": "electron-vite preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11",
+    "lucide-react": "1.93.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^1.8.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "prettier": "^3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vite": "8.4.4"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

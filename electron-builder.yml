@@ -1,0 +1,49 @@
+appId: dev.electron.lab
+productName: Electron Lab
+asar: true
+electronFuses:
+  resetAdHocDarwinSignature: true
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+  - '!**/*.map'
+extraResources:
+  - from: docs
+    to: docs
+protocols:
+  - name: Electron Lab Lesson
+    schemes: [electron-lab]
+mac:
+  identity: null
+  icon: build/icon.icns
+  category: public.app-category.education
+  target: [dmg, zip]
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSCameraUsageDescription: 用于 Electron Lab 摄像头权限教学实验
+    NSMicrophoneUsageDescription: 用于 Electron Lab 麦克风权限教学实验
+    NSAppleEventsUsageDescription: 用于用户主动触发的桌面集成教学
+win:
+  icon: build/icon.ico
+  target: [nsis]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+linux:
+  icon: build/icon.png
+  target: [AppImage, deb]
+  category: Education
