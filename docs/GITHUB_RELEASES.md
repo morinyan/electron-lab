@@ -4,7 +4,9 @@
 
 ## 当前交付范围
 
-已实现离线构建检查、安装包散列校验、跨架构 metadata 合并和工作流配置。本次没有推送 tag、触发远程 Release 工作流或创建公开版本。改动通过草稿 PR 运行真实 CI，三平台基础检查与目录包均通过；桌面回归以 PR 最新检查结果为准。接入时仓库还没有已发布 Release；初始 main CI 的 Windows 路径断言问题已修复。
+已实现离线构建检查、安装包散列校验、跨架构 metadata 合并和工作流配置。本次没有推送 tag、执行写入 Release 的发布作业或创建公开版本。改动通过草稿 PR 运行真实 CI，三平台基础检查与目录包、macOS 桌面回归均已通过。五目标完整安装包与聚合作业也已在 GitHub 实际通过，见下方运行记录。接入时仓库还没有已发布 Release；初始 main CI 的 Windows 路径断言问题已修复。
+
+已验证的安装包运行：[50012541117](https://github.com/morinyan/electron-lab/actions/runs/50012541117)。五个平台/架构全部成功，verified-release-assets 已上传；PR 中 draft 作业按设计跳过。
 
 Draft Release 不对公开客户端可见。首个版本公开前，客户端提示暂无公开版本或未满足条件是正常结果。
 
