@@ -8,11 +8,13 @@
 
 ## 已公开的版本与实际签名
 
-2026-12-17 已核查 [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0) 与 [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 均为公开稳定版本，latest 指向 v1.0.1。对应源码已合并到 main，两个标签的五目标安装包构建、聚合及签名验证工作流均成功；完整运行链接见 [GITHUB_RELEASES](GITHUB_RELEASES.md)。
+2026-12-17 已核查 [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0)、[v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 与 [v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 均为公开稳定版本，latest 指向 v1.0.2。对应源码已合并到 main，三个标签的五目标安装包构建、聚合及签名验证工作流均成功；完整运行链接见 [GITHUB_RELEASES](GITHUB_RELEASES.md)。
 
-每个版本都有真实 GitHub OIDC / Sigstore 构建来源签名：[v1.0.0 证明](https://github.com/morinyan/electron-lab/attestations/82754558)，以及随各 Release 发布的 provenance.sigstore.json。每份证明覆盖 21 个最终资产，另附 bundle 本身，共 22 个附件。使用 SHA256SUMS.txt 和 GitHub CLI 验证具体下载文件的方法见 [FREE_SIGNING](FREE_SIGNING.md)。
+v1.0.2 的源码提交是 a0e4beb0fd314dbfef97290f70588dee7b77710a。[发行工作流 50032985222](https://github.com/morinyan/electron-lab/actions/runs/50032985222) 的十个作业及 [main CI 50032922538](https://github.com/morinyan/electron-lab/actions/runs/50032922538) 的四个作业均成功。
 
-这两个版本的操作系统签名状态仍是 macOS ad hoc、Windows 未签名 NSIS、Linux AppImage / DEB；来源签名没有改变 Gatekeeper、SmartScreen 或平台更新条件。mac-signed 分支未使用真实 Developer ID 凭据发行，SignPath Foundation 申请也尚未提交或获准。
+每个版本都有真实 GitHub OIDC / Sigstore 构建来源签名：[v1.0.0 证明](https://github.com/morinyan/electron-lab/attestations/82754558)、[v1.0.1 证明](https://github.com/morinyan/electron-lab/attestations/82756560)、[v1.0.2 证明](https://github.com/morinyan/electron-lab/attestations/82789225)，以及随各 Release 发布的 provenance.sigstore.json。每份证明覆盖 21 个最终资产，另附 bundle 本身，共 22 个附件。v1.0.2 的小型公开附件已独立复核并完成 GitHub CLI 密码学验签，包含五目标发行清单、20 项 SHA256SUMS.txt 校验记录和 21 个签名对象。验证具体下载文件的方法见 [FREE_SIGNING](FREE_SIGNING.md)。
+
+这三个版本的操作系统签名状态仍是 macOS ad hoc、Windows 未签名 NSIS、Linux AppImage / DEB；来源签名没有改变 Gatekeeper、SmartScreen 或平台更新条件。mac-signed 分支未使用真实 Developer ID 凭据发行，SignPath Foundation 申请也尚未提交或获准。
 
 ## 选什么安装包
 
@@ -113,7 +115,7 @@ Sigstore 的 keyless 签名使用 OIDC 身份与临时密钥，并保存签名�
 
 ## 验证范围与版本提醒
 
-目前已证实本地学习包生成、ASAR 资源加载、临时签名完整性及应用运行，并完成两个公开版本的五目标云端安装包构建和真实来源签名验证。公开下载后的 Gatekeeper 行为、Windows SmartScreen / Smart App Control、所有 Linux 发行版运行，以及正式签名安装包的跨版本自动安装，仍需对应设备和真实发行版本验证。云端签名成功不会单独证明升级已经执行。
+目前已证实本地学习包生成、ASAR 资源加载、临时签名完整性及应用运行，并完成三个公开版本的五目标云端安装包构建和真实来源签名验证。公开下载后的 Gatekeeper 行为、Windows SmartScreen / Smart App Control、所有 Linux 发行版运行，以及正式签名安装包的跨版本自动安装，仍需对应设备和真实发行版本验证。云端签名成功不会单独证明升级已经执行。
 
 electron-builder 官网当前内容已经包含 v27 / electron-updater 7 的新特性，例如签名更新清单与新的更新钩子。本项目锁定 26.18.0 / 6.8.11，不能把最新文档所有选项直接复制进配置。本页的 NSIS 和 AppImage 更新行为同时以项目锁定版本的安装源码为依据；升级依赖后应重新核查。
 

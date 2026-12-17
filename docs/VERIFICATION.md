@@ -67,3 +67,27 @@ npm run test:package
 这是两份真实发行应用使用相同工作区的手动替换兼容性测试。脚本从各自解包目录启动，没有把应用复制进 /Applications，没有执行 macOS 自动安装。CLI 下载也不证明浏览器 quarantine 下的 Gatekeeper 首次安装通过；safeStorage、钥匙串、Cookie 身份和 Windows / Linux 实际安装升级未包含在本次结果中。
 
 复测步骤与各平台人工验收见 [安装与跨版本升级验证](UPGRADE_TEST.md)。已公开版本的标签与安装资产保持原样，后续复测脚本和文档改动进入 main；再次发布应采用更高版本。
+
+## v1.0.2 发行验证
+
+2026-12-17，[v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 已公开并设为最新稳定版。来源提交 a0e4beb0fd314dbfef97290f70588dee7b77710a 已进入 main；匿名 GitHub releases/latest 实际返回 v1.0.2、draft=false、prerelease=false 和 22 个完整附件。
+
+- [main CI 50032922538](https://github.com/morinyan/electron-lab/actions/runs/50032922538) 四个作业全部 success：Linux、Windows、macOS 的检查和目录包，以及 15 项真实 Electron E2E。
+- [正式发行 50032985222](https://github.com/morinyan/electron-lab/actions/runs/50032985222) 全部 10 个作业 success：五目标安装包构建、资产聚合、来源签名、逐文件验证和 Release 草稿上传。随后完成公开发布。
+- 本机 56 项测试、TypeScript、格式、生产构建和真实界面互动检查通过；新增更新流程卡分别说明真实手动更新、确认后安装及教学模拟。模拟截图明确显示“下载与校验完成”仍未安装。
+- CI 新安装脚本在所有五目标实际成功；macOS ARM64 第 1 次尝试用 2.1 秒完成 Electron 45.8.1 版本和可执行文件验证。main CI 的 macOS check / desktop 安装分别首次成功用 2.4 / 2.6 秒，没有超时。
+- [GitHub attestation 82789225](https://github.com/morinyan/electron-lab/attestations/82789225) 覆盖 21 个最终资产；[Rekor 透明记录](https://search.sigstore.dev?logIndex=4447869127) 绑定同一来源。
+- 本机独立下载 SHA256SUMS.txt、release-manifest.json、provenance.sigstore.json，前两文件均通过实际官方 gh attestation verify，固定仓库、package.yml、refs/tags/v1.0.2、完整来源提交、GitHub OIDC issuer 和 Hosted Runner。21 个签名 subject、20 条校验记录、五目标 manifest 一致。
+
+这些结果验证公开发行、下载来源和更新实现；macOS ad hoc、Windows 未做 Authenticode 的系统安装限制保持不变。复测脚本默认版本已改为 1.0.1 → 1.0.2，操作和验证范围见 [UPGRADE_TEST](UPGRADE_TEST.md)。
+
+本机已使用验签通过的公开 v1.0.1 macOS ARM64 应用，在独立临时工作区执行真实 update.check：报告 currentVersion=1.0.1、version=1.0.2、mode=real、source=github、status=available、installMode=manual。Release 地址与匹配的 ARM64 ZIP 均正确，canDownload=false / canInstall=false，界面实际显示“发现新版本”和“到 Release 下载更新”。测试进程退出且临时 profile 已删除，截图与 JSON 留在 .runtime/published/v1.0.1-found-v1.0.2.*；未修改使用者日常安装或数据。
+
+随后下载公开 v1.0.2 macOS ARM64 ZIP，实际 SHA256 为 0562f97613d5c6a9d7195d9912c9c51155881df4cad9f0599ac1eb48e5807a3b，与已签名校验清单相同；ZIP 本身通过官方 gh attestation verify，解包应用通过 codesign --verify --deep --strict。使用该应用和已验证的 v1.0.1 执行 npm run test:upgrade，退出码为 0，upgrade.json 的 ok=true：
+
+- 真实应用版本依次为 1.0.1 和 1.0.2，PID、ASAR 来源和隔离 userData 均核对一致。
+- 1.0.1 报告真实 GitHub 新版本 1.0.2 和 manual 更新方式。
+- 1.0.2 读回所有旧笔记、任务、设置、完成课程和收藏，深色主题实际恢复。
+- 两个自有进程已退出，临时 profile 已清理；JSON、前后工作区快照和截图保留在 .runtime/published/upgrade-1.0.1-to-1.0.2/。
+
+该复测从两份解包应用的各自目录启动，验证手动替换的数据兼容性；没有修改用户的日常安装和工作区，也没有测试浏览器 quarantine 下的 Gatekeeper 首次安装、macOS 自动安装、钥匙串 / Cookie 身份或 Windows / Linux 的实际升级。

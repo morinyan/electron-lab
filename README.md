@@ -26,7 +26,7 @@ Electron Lab 将这些能力放进同一个真实客户端：**70 项课程、10
 
 ### 直接使用安装包
 
-本轮升级体验目标是 **v1.0.1 → v1.0.2（待发布）**。已经安装 [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 的使用者，可以在 v1.0.2 公开后直接从应用的“发布与更新”检查新版。新版公开后也可从 [最新稳定版下载页](https://github.com/morinyan/electron-lab/releases/latest) 下载匹配系统与处理器的安装包；当前公开稳定版仍为 v1.0.1。GitHub 的 Source code 压缩包是源码，不是桌面安装器。
+从 [最新稳定版 v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 下载匹配系统与处理器的安装包。已经安装 [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 的使用者，可以直接从应用的“发布与更新”检查新版，体验 **v1.0.1 → v1.0.2**。GitHub 的 Source code 压缩包是源码，不是桌面安装器。
 
 | 系统                        | 文件                           | 默认发行方式                            | 更新方式                                    |
 | --------------------------- | ------------------------------ | --------------------------------------- | ------------------------------------------- |
@@ -37,9 +37,9 @@ Electron Lab 将这些能力放进同一个真实客户端：**70 项课程、10
 
 免发行证书并不意味着没有系统提示。macOS Gatekeeper、Windows SmartScreen / Smart App Control、企业策略、Linux 运行库和文件权限仍然生效。请阅读 [安装与签名说明](docs/SIGNING.md)，其中包含官方依据、手动安装步骤和各平台的限制。
 
-新版公开后，在“发布与更新”点击“检查真实更新”，确认目标为 1.0.2。macOS 点击“到 Release 下载更新”，下载同架构 DMG / ZIP，验证来源后完全退出应用，把新版 `.app` 替换到原来的位置，再启动检查版本和本地数据。Windows NSIS 与真实 Linux AppImage 分别确认“下载”和“安装并重启”，等待下载与校验完成后再安装。
+在“发布与更新”点击“检查真实更新”，确认目标为 1.0.2。macOS 点击“到 Release 下载更新”，下载同架构 DMG / ZIP，验证来源后完全退出应用，把新版 `.app` 替换到原来的位置，再启动检查版本和本地数据。Windows NSIS 与真实 Linux AppImage 分别确认“下载”和“安装并重启”，等待下载与校验完成后再安装。
 
-已公开的 v1.0.0 与 v1.0.1 提供真实 GitHub OIDC / Sigstore 来源签名、校验清单与更新元数据。[安装与跨版本升级验证](docs/UPGRADE_TEST.md) 保留 1.0.0 → 1.0.1 的历史验签及 macOS arm64 数据保留实测，并说明如何检查笔记、任务、进度与设置。1.0.1 → 1.0.2 的本轮结果应以新版公开后的实际验收为准。
+各公开版本均提供真实 GitHub OIDC / Sigstore 来源签名、校验清单与更新元数据。[安装与跨版本升级验证](docs/UPGRADE_TEST.md) 保留 1.0.0 → 1.0.1 的历史验签及 macOS arm64 数据保留实测，并说明如何检查笔记、任务、进度与设置。升级到 v1.0.2 后，可按同样方法核对本地数据并记录结果。
 
 ### 从源码运行
 
