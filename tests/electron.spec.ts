@@ -695,11 +695,15 @@ test('clipboard text and images round-trip with the original clipboard restored'
   await desktop.app.evaluate(async ({ clipboard, ClipboardItem }) => {
     const original = await clipboard.read();
     const snapshot = await Promise.all(
-      original.map(async (item) => {
-        const types: Record<string, Blob | Electron.ClipboardBookmark> = {};
-        for (const type of item.types) types[type] = await item.getType(type);
-        return new ClipboardItem(types);
-      }),
+      // An empty macOS pasteboard can expose an item without MIME representations.
+      // There is no content to snapshot, and constructing ClipboardItem({}) is invalid.
+      original
+        .filter((item) => item.types.length > 0)
+        .map(async (item) => {
+          const types: Record<string, Blob | Electron.ClipboardBookmark> = {};
+          for (const type of item.types) types[type] = await item.getType(type);
+          return new ClipboardItem(types);
+        }),
     );
     (
       globalThis as unknown as { __labClipboardSnapshot: Electron.ClipboardItem[] }
