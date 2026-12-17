@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { dump, load } from 'js-yaml';
 import {
   assertReleaseTag,
@@ -11,7 +12,9 @@ import {
   signingPolicy,
   shaFile,
   installerNames,
+  linuxArtifactOptions,
 } from '../scripts/release-policy.mjs';
+const require = createRequire(import.meta.url);
 import { prepareRelease } from '../scripts/prepare-release.mjs';
 import { verifyRelease, validateMetadata } from '../scripts/verify-release.mjs';
 import { collectRelease } from '../scripts/release-collect.mjs';
@@ -179,6 +182,45 @@ test('PR installer jobs cannot gain publishing permissions or signing secrets', 
   assert.ok(
     workflow.jobs.build.steps.some((step) => step.with?.ref === '${{ needs.version.outputs.ref }}'),
   );
+});
+test('minimal programmatic overrides keep every extra resource single instead of racing Windows copies', async () => {
+  const { getConfig } = require('app-builder-lib/out/util/config/config') as {
+    getConfig: (
+      root: string,
+      configPath: undefined,
+      options: unknown,
+    ) => Promise<{ extraResources: { from: string; to: string }[] }>;
+  };
+  const base = load(await readFile('electron-builder.yml', 'utf8')) as {
+    extraResources: { from: string; to: string }[];
+  };
+  const repeated = await getConfig(process.cwd(), undefined, structuredClone(base));
+  assert.equal(
+    repeated.extraResources.filter((resource) => resource.to === 'release-policy.json').length,
+    2,
+  );
+  const minimal = await getConfig(process.cwd(), undefined, {
+    publish: { provider: 'github', owner: 'example', repo: 'classroom', private: false },
+    ...linuxArtifactOptions('1.2.3', 'x64'),
+  });
+  assert.deepEqual(minimal.extraResources, base.extraResources);
+  assert.equal(
+    minimal.extraResources.filter((resource) => resource.to === 'release-policy.json').length,
+    1,
+  );
+  const releaseScript = await readFile('scripts/release.mjs', 'utf8');
+  assert.ok(!releaseScript.includes("load(await readFile('electron-builder.yml'"));
+});
+test('Linux installer names stay identical to their metadata for x64 and arm64 despite native arch aliases', () => {
+  for (const arch of ['x64', 'arm64']) {
+    const options = linuxArtifactOptions('1.2.3', arch);
+    assert.deepEqual(
+      [options.appImage.artifactName, options.deb.artifactName],
+      installerNames('1.2.3', 'linux', arch),
+    );
+    assert.ok(!options.appImage.artifactName.includes('${arch}'));
+    assert.ok(!options.deb.artifactName.includes('${arch}'));
+  }
 });
 test('installer metadata checks real SHA512 bytes and rejects traversal or unavailable update formats', async () => {
   const root = await fixture();

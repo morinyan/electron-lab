@@ -62,5 +62,6 @@ nsis:
   createStartMenuShortcut: true
 linux:
   icon: build/icon.png
+  maintainer: morinyan <26685882+morinyan@users.noreply.github.com>
   target: [AppImage, deb]
   category: Education

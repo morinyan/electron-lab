@@ -85,3 +85,10 @@ export function installerNames(version, platform, arch) {
     platform === 'mac' ? ['dmg', 'zip'] : platform === 'win' ? ['exe'] : ['AppImage', 'deb']
   ).map((ext) => prefix + '.' + ext);
 }
+/** Use a fixed architecture suffix because Linux targets remap the arch macro
+ * independently (x86_64 for AppImage, amd64 for deb). */
+export function linuxArtifactOptions(version, arch) {
+  targetPolicy('linux', arch);
+  const [appImage, deb] = installerNames(version, 'linux', arch);
+  return { appImage: { artifactName: appImage }, deb: { artifactName: deb } };
+}

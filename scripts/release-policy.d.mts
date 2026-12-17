@@ -23,3 +23,7 @@ export function shaFile(filename: string, algorithm?: string, encoding?: string)
 export function targetPolicy(platform: string, arch: string): ReleaseTarget;
 export function metadataName(platform: string, arch: string): string;
 export function installerNames(version: string, platform: string, arch: string): string[];
+export function linuxArtifactOptions(
+  version: string,
+  arch: string,
+): { appImage: { artifactName: string }; deb: { artifactName: string } };

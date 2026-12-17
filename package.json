@@ -5,7 +5,8 @@
   "main": "dist-electron/main.cjs",
   "author": {
     "name": "morinyan",
-    "url": "https://github.com/morinyan"
+    "url": "https://github.com/morinyan",
+    "email": "26685882+morinyan@users.noreply.github.com"
   },
   "license": "MIT",
   "private": true,
