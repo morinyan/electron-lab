@@ -6,6 +6,14 @@
 
 这里的“免账号”指免新增操作系统厂商或签名服务账号。维护者发布 GitHub Release 和运行 Actions 仍需现有 GitHub 仓库权限；公开 Release 的使用者可以直接下载，不需要申请开发者身份。
 
+## 已公开的版本与实际签名
+
+2026-12-17 已核查 [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0) 与 [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 均为公开稳定版本，latest 指向 v1.0.1。对应源码已合并到 main，两个标签的五目标安装包构建、聚合及签名验证工作流均成功；完整运行链接见 [GITHUB_RELEASES](GITHUB_RELEASES.md)。
+
+每个版本都有真实 GitHub OIDC / Sigstore 构建来源签名：[v1.0.0 证明](https://github.com/morinyan/electron-lab/attestations/82754558)，以及随各 Release 发布的 provenance.sigstore.json。每份证明覆盖 21 个最终资产，另附 bundle 本身，共 22 个附件。使用 SHA256SUMS.txt 和 GitHub CLI 验证具体下载文件的方法见 [FREE_SIGNING](FREE_SIGNING.md)。
+
+这两个版本的操作系统签名状态仍是 macOS ad hoc、Windows 未签名 NSIS、Linux AppImage / DEB；来源签名没有改变 Gatekeeper、SmartScreen 或平台更新条件。mac-signed 分支未使用真实 Developer ID 凭据发行，SignPath Foundation 申请也尚未提交或获准。
+
 ## 选什么安装包
 
 | 平台与产物                       | 免新增开发者账号构建                                | 直接下载后的安装 / 运行                                                                           | 本项目默认更新路径                                                     | 额外条件与限制                                                                                                                                   |
@@ -76,7 +84,7 @@ electron-updater 的 AppImageUpdater.isUpdaterActive 要求实际 APPIMAGE 环�
 | 方案                                 | 能解决什么                                                 | 不能解决什么 / 需要什么                                                                                |
 | ------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | ad hoc / 本地自签名                  | 本机代码完整性，或受控组织内的信任实验                     | 不是 Apple Developer ID，不是公证，不自动成为 Windows 可信发布者                                       |
-| SHA256SUMS / updater SHA-512         | 下载内容与发布元数据的一致性                               | 如果清单与文件来自同一被攻破的来源，不能独立认证维护者                                                 |
+| SHA256SUMS.txt / updater SHA-512     | 下载内容与发布元数据的一致性                               | 如果清单与文件来自同一被攻破的来源，不能独立认证维护者                                                 |
 | GitHub 构建证明 / Sigstore keyless   | 把构建产物与仓库、工作流或 OIDC 身份关联，减少分发链不透明 | 不替代 Gatekeeper、公证或 Authenticode；OIDC 身份 / 工作流权限仍然存在                                 |
 | SignPath Foundation 开源项目支持     | 符合条件时为开源项目提供免费的签名服务                     | 要申请并通过项目审核、使用账号与 MFA、设置团队角色与签名策略，每次发行需批准；不是人人可用的免注册证书 |
 | Developer ID / 可信 Windows 签名服务 | 操作系统发布者身份与相应的发行能力                         | 需账号、身份验证与有效证书 / 服务；可能有费用、地域和组织条件                                          |
@@ -90,7 +98,7 @@ Sigstore 的 keyless 签名使用 OIDC 身份与临时密钥，并保存签名�
 默认无需新增发行证书或签名服务账号：
 
 1. 在各自系统的 GitHub Actions runner 生成 macOS、Windows、Linux 对应架构的产物。
-2. 为公开 GitHub Release 发布安装文件、准确的平台更新元数据、校验清单与源码版本说明。
+2. 统一校验并为最终安装文件、平台更新元数据、校验清单与源码说明生成真实 OIDC / Sigstore 来源签名，逐文件验证通过后发布公开 GitHub Release。
 3. macOS ad hoc 包检查版本并提供手动下载；Windows NSIS 和实际 Linux AppImage 支持下载、验证与确认后安装；DEB 使用手动包管理升级。
 4. 保留正常的系统安全与 updater 校验，不把企业策略阻止伪装成安装成功。
 
@@ -101,11 +109,11 @@ Sigstore 的 keyless 签名使用 OIDC 身份与临时密钥，并保存签名�
 - Linux 若维护 APT / RPM 仓库，独立管理仓库签名密钥与元数据；不把整个系统包管理签名策略混入 AppImage 更新。
 - 签名密钥或发布者轮换需要兼容旧版本的过渡策略与真实升级回归，不能直接重命名身份后宣称老用户自动更新仍然可信。
 
-完整发布步骤见 [发布指南](RELEASE.md)。没有任何本次调研步骤创建账号、申请证书、购买服务、上传软件到签名平台或修改用户的系统安全设置。
+完整发布步骤见 [发布指南](RELEASE.md)。当前免费来源签名复用现有 GitHub 仓库与工作流身份，证明已保存到 GitHub 并随公开版本发布；没有申请操作系统发行证书、创建 SignPath 账号、购买服务或修改用户的系统安全设置。
 
 ## 验证范围与版本提醒
 
-目前能在本机证明的，是学习包生成、ASAR 资源加载、临时签名完整性及应用运行。公开下载后的 Gatekeeper 行为、Windows SmartScreen / Smart App Control、所有 Linux 发行版运行，以及正式签名安装包的跨版本自动安装，需要对应设备和真实发行版本验证。
+目前已证实本地学习包生成、ASAR 资源加载、临时签名完整性及应用运行，并完成两个公开版本的五目标云端安装包构建和真实来源签名验证。公开下载后的 Gatekeeper 行为、Windows SmartScreen / Smart App Control、所有 Linux 发行版运行，以及正式签名安装包的跨版本自动安装，仍需对应设备和真实发行版本验证。云端签名成功不会单独证明升级已经执行。
 
 electron-builder 官网当前内容已经包含 v27 / electron-updater 7 的新特性，例如签名更新清单与新的更新钩子。本项目锁定 26.18.0 / 6.8.11，不能把最新文档所有选项直接复制进配置。本页的 NSIS 和 AppImage 更新行为同时以项目锁定版本的安装源码为依据；升级依赖后应重新核查。
 

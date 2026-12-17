@@ -205,7 +205,7 @@ export async function collectRelease({
     '',
     '## Signing and updates',
     '',
-    '- Stable GitHub releases include a free GitHub OIDC / Sigstore build-provenance signature for every public asset. Download provenance.sigstore.json and verify the repository, package.yml workflow, source tag and file digest with gh attestation verify. This does not replace operating-system code-signing certificates.',
+    '- Stable GitHub releases include a free GitHub OIDC / Sigstore build-provenance signature covering installers, update metadata, release notes, manifests and checksums. Download provenance.sigstore.json and verify the repository, package.yml workflow, source tag and file digest with gh attestation verify. This does not replace operating-system code-signing certificates.',
     manifest.targets.some(
       (target) => target.platform === 'mac' && target.signingMode === 'mac-signed',
     )
@@ -215,7 +215,7 @@ export async function collectRelease({
     '- Linux AppImage supports in-app updates; deb packages use manual/package-manager upgrades.',
     '- Read docs/FREE_SIGNING.md and docs/SIGNING.md before installing. Verify provenance.sigstore.json and SHA256SUMS.txt and keep a backup of your notes.',
     '',
-    'This draft contains all requested platform/architecture artifacts and update metadata. Publish it only after reviewing the assets and release notes.',
+    'Installers and update metadata are included for all five requested platform/architecture targets. Review the checksums, provenance bundle and platform installation guidance before use.',
   ];
   await writeFile(
     path.join(destination, 'RELEASE_NOTES.md'),

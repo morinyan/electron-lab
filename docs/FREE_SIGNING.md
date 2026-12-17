@@ -4,6 +4,14 @@
 
 **构建证明可以认证安装文件来自指定仓库和工作流，但不会让操作系统把发布者视为 Apple Developer ID 或 Windows Authenticode 可信发布者。** GitHub 下载、应用更新和操作系统放行是不同步骤，完整安装限制见 [SIGNING](SIGNING.md)。
 
+## 已完成的公开发行
+
+2026-12-17 核查时，[v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0) 与 [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 已公开发布，latest 为 v1.0.1，对应代码已合并到 main。两个版本的五目标安装包构建、sign 与 verify-signatures 均在 GitHub 实际成功，来源签名已经生成，不是教学模拟。
+
+[v1.0.0 的 GitHub attestation](https://github.com/morinyan/electron-lab/attestations/82754558) 与 [v1.0.1 的 GitHub attestation](https://github.com/morinyan/electron-lab/attestations/82756560) 可查看签名与工作流来源。各版本均发布 provenance.sigstore.json：它分别覆盖该版本的 21 个最终发行资产，包含安装包、blockmap、更新 YAML、清单与说明；另外提供 bundle 本身，共 22 个 Release 附件。实际运行与源码提交见 [GITHUB_RELEASES](GITHUB_RELEASES.md)。
+
+免费签名没有增加操作系统可信发行证书：当前 macOS 包仍使用 ad hoc，Windows NSIS 仍未做 Authenticode 签名。SignPath Foundation 尚未申请或获准，下面的申请材料保留为可审核的后续接入准备。
+
 ## 现在可用的免费方案
 
 | 能力                               | 当前方案                                                  | 是否需要新增账号 / 外部审批                             | 安装与升级的作用                                                           |
@@ -43,23 +51,23 @@ steps:
 
 Sigstore 使用临时密钥、短期证书和透明日志，本项目无需维护长期签名私钥。`subject-path` 中的每个实际文件都作为证明对象，包括安装包、blockmap、平台更新 YAML、发行清单、校验清单及说明。Action 的 `bundle-path` 输出保存为发行附件 `provenance.sigstore.json`，同时把证明上传到 GitHub；它包含签名、证书及验证所需的证明材料。
 
-证明文件在签名完成后加入目录。它不把自己写入原有 `SHA256SUMS`，也不尝试给自己签名；安装文件与清单保持签名前的字节内容。验证者使用 Sigstore 对证明本身验证，再检查具体安装文件的摘要。
+证明文件在签名完成后加入目录。它不把自己写入原有 `SHA256SUMS.txt`，也不尝试给自己签名；安装文件与清单保持签名前的字节内容。验证者使用 Sigstore 对证明本身验证，再检查具体安装文件的摘要。GitHub Release 页面正文可补充发布信息，已签名的 RELEASE_NOTES.md 附件保持原始字节内容。
 
 这个来源声明证明某个 GitHub 工作流对具体文件作出了签名声明。它不证明软件没有漏洞，也不单独保证可复现构建。仓库写入权限、工作流审核和 tag 管理仍是信任的一部分。
 
 ## 下载后验证
 
-在对应 [Release](https://github.com/morinyan/electron-lab/releases) 下载当前平台安装文件、`SHA256SUMS` 和 `provenance.sigstore.json`。以下文件名是示例，应替换为该 Release 中的真实名称。
+在对应 [Release](https://github.com/morinyan/electron-lab/releases) 下载当前平台安装文件、`SHA256SUMS.txt` 和 `provenance.sigstore.json`。下面使用已公开 v1.0.1 的真实 macOS arm64 文件名；选择其他版本时应同时更换文件、bundle 和所验证的版本引用。
 
-先检查下载内容与发行清单一致。下载全部清单中的文件时，在 Linux 使用 `sha256sum -c SHA256SUMS`，在 macOS 使用 `shasum -a 256 -c SHA256SUMS`；只下载单个平台时，检查对应行即可，其他未下载文件的缺失不等于本文件摘要不符。
+先检查下载内容与发行清单一致。下载全部清单中的文件时，在 Linux 使用 `sha256sum -c SHA256SUMS.txt`，在 macOS 使用 `shasum -a 256 -c SHA256SUMS.txt`；只下载单个平台时，检查对应行即可，其他未下载文件的缺失不等于本文件摘要不符。
 
 使用支持 attestation 的 GitHub CLI 验证下载文件的签名来源：
 
 ```sh
-gh attestation verify './Electron-Lab-1.0.0-mac-arm64.dmg' \
+gh attestation verify './Electron-Lab-1.0.1-mac-arm64.dmg' \
   --repo morinyan/electron-lab \
   --signer-workflow morinyan/electron-lab/.github/workflows/package.yml \
-  --source-ref refs/tags/v1.0.0 \
+  --source-ref refs/tags/v1.0.1 \
   --deny-self-hosted-runners
 ```
 
@@ -67,7 +75,7 @@ gh attestation verify './Electron-Lab-1.0.0-mac-arm64.dmg' \
 
 `--repo` 限制仓库；`--signer-workflow` 限制实际签名工作流；`--source-ref` 限制 OIDC 身份对应的 Git 引用；`--deny-self-hosted-runners` 要求 GitHub 托管 runner。默认 OIDC issuer 是 `https://token.actions.githubusercontent.com`，默认声明类型是 `https://slsa.dev/provenance/v1`。需要固定到具体源码版本时，可再提供可信来源的完整提交 SHA 作为 `--source-digest`。
 
-**手动主分支发行与 tag 触发有不同的 OIDC 身份。** 如果工作流从 `main` 手动执行，再检出某个已存在的 tag，OIDC 的 `source-ref` 仍是 `refs/heads/main`，不能把示例中的 `refs/tags/v1.0.0` 直接用于该证明。此时固定主分支工作流的实际运行提交，并另外核对发行清单中的源码提交及 tag。检出另一个提交不会改变 GitHub 颁发的身份。稳定 tag 推送触发的发行则可以直接固定到该 tag。
+**手动主分支发行与 tag 触发有不同的 OIDC 身份。** 如果工作流从 `main` 手动执行，再检出某个已存在的 tag，OIDC 的 `source-ref` 仍是 `refs/heads/main`，不能把示例中的 `refs/tags/v1.0.1` 直接用于该证明。此时固定主分支工作流的实际运行提交，并另外核对发行清单中的源码提交及 tag。检出另一个提交不会改变 GitHub 颁发的身份。本次公开的两个版本均由稳定 tag 推送触发，可以直接固定到各自 tag。
 
 不要只确认命令退出成功就忽略仓库、签名工作流和版本。验证失败时应重新核查来源、文件和所选发行流程；不要改成忽略身份或跳过摘要检查。应用内的默认更新校验由 `electron-updater` 完成，这份 CLI 证明属于独立发行验证，不能冒充已接入客户端的签名更新清单功能。
 
@@ -75,19 +83,19 @@ gh attestation verify './Electron-Lab-1.0.0-mac-arm64.dmg' \
 
 维护者可从 [官方申请入口](https://signpath.org/apply.html) 申请免费开源服务。核查时该页使用 HubSpot 动态表单，因此正式字段以提交时页面为准。下面是已根据项目准备的材料，不表示申请已经提交或获准。
 
-| 材料                            | 可填写内容 / 提交前状态                                                                                   |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Project name                    | Electron Lab                                                                                              |
-| Source repository / home page   | https://github.com/morinyan/electron-lab                                                                  |
-| Download / releases             | https://github.com/morinyan/electron-lab/releases；应填写已经公开、确实包含 Windows NSIS 安装器的版本     |
-| License                         | MIT；提交前同时审核安装包中 Electron 和第三方组件的许可                                                   |
-| Requested use                   | Free Windows Authenticode code signing for an open-source educational desktop application                 |
-| Maintainer                      | GitHub `morinyan`；真实联系人姓名、可接收服务邮件的地址由维护者填写                                       |
-| Authors / reviewers / approvers | 候选维护者为 `morinyan`；实际成员、权限及逐次签名审批职责由维护者确认                                     |
-| CI evidence                     | `.github/workflows/package.yml`；五目标构建、来源提交、校验清单和 GitHub attestation；附成功发行 run 链接 |
-| Security and privacy            | 设置、笔记、学习进度和崩溃报告保存在本地；自动检查更新默认关闭，主动检查 / 下载和网络实验会访问明确的服务 |
-| Installation / uninstallation   | 默认 Windows 当前用户 NSIS，提供标准卸载；系统集成实验须说明变更、实际状态与恢复方式                      |
-| MFA                             | GitHub 与 SignPath 均需启用；当前没有替维护者宣称已启用或取得 SignPath 账号                               |
+| 材料                            | 可填写内容 / 提交前状态                                                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project name                    | Electron Lab                                                                                                                                                              |
+| Source repository / home page   | https://github.com/morinyan/electron-lab                                                                                                                                  |
+| Download / releases             | https://github.com/morinyan/electron-lab/releases/tag/v1.0.1；已公开，包含 Windows x64 NSIS 安装器                                                                        |
+| License                         | MIT；提交前同时审核安装包中 Electron 和第三方组件的许可                                                                                                                   |
+| Requested use                   | Free Windows Authenticode code signing for an open-source educational desktop application                                                                                 |
+| Maintainer                      | GitHub `morinyan`；真实联系人姓名、可接收服务邮件的地址由维护者填写                                                                                                       |
+| Authors / reviewers / approvers | 候选维护者为 `morinyan`；实际成员、权限及逐次签名审批职责由维护者确认                                                                                                     |
+| CI evidence                     | `.github/workflows/package.yml`；[v1.0.1 成功发行运行](https://github.com/morinyan/electron-lab/actions/runs/50019823627)，含五目标构建、来源提交、校验清单与实际签名验证 |
+| Security and privacy            | 设置、笔记、学习进度和崩溃报告保存在本地；自动检查更新默认关闭，主动检查 / 下载和网络实验会访问明确的服务                                                                 |
+| Installation / uninstallation   | 默认 Windows 当前用户 NSIS，提供标准卸载；系统集成实验须说明变更、实际状态与恢复方式                                                                                      |
+| MFA                             | GitHub 与 SignPath 均需启用；当前没有替维护者宣称已启用或取得 SignPath 账号                                                                                               |
 
 可供维护者审核后使用的英文项目介绍：
 

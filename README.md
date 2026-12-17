@@ -26,7 +26,7 @@ Electron Lab 将这些能力放进同一个真实客户端：**70 项课程、10
 
 ### 直接使用安装包
 
-到 [GitHub Releases](https://github.com/morinyan/electron-lab/releases) 选择与你的系统和处理器匹配的文件。没有已发布的稳定 Release 时，可以先从源码启动；GitHub 的 Source code 压缩包不是桌面安装器。
+从 [最新稳定版 v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 下载与你的系统和处理器匹配的安装包。要体验升级流程，可先安装 [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0)，再从应用的“发布与更新”检查新版。GitHub 的 Source code 压缩包是源码，不是桌面安装器。
 
 | 系统                        | 文件                           | 默认发行方式                            | 更新方式                               |
 | --------------------------- | ------------------------------ | --------------------------------------- | -------------------------------------- |
@@ -36,6 +36,8 @@ Electron Lab 将这些能力放进同一个真实客户端：**70 项课程、10
 | Linux x64 / arm64           | DEB                            | 无发行证书，本地包安装                  | 下载新版后由系统包管理器安装           |
 
 免发行证书并不意味着没有系统提示。macOS Gatekeeper、Windows SmartScreen / Smart App Control、企业策略、Linux 运行库和文件权限仍然生效。请阅读 [安装与签名说明](docs/SIGNING.md)，其中包含官方依据、手动安装步骤和各平台的限制。
+
+两个版本都提供免费 GitHub OIDC / Sigstore 来源签名、校验清单与更新元数据。[安装与跨版本升级验证](docs/UPGRADE_TEST.md) 说明如何验证下载来源、测试 1.0.0 → 1.0.1，以及检查笔记、任务、进度与设置是否保留。macOS 默认使用手动替换应用的升级方式。
 
 ### 从源码运行
 

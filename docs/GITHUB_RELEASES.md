@@ -4,11 +4,18 @@
 
 ## 当前交付范围
 
-已实现离线构建检查、安装包散列校验、跨架构 metadata 合并和工作流配置。本次没有推送 tag、执行写入 Release 的发布作业或创建公开版本。改动通过草稿 PR 运行真实 CI，三平台基础检查与目录包、macOS 桌面回归均已通过。五目标完整安装包与聚合作业也已在 GitHub 实际通过，见下方运行记录。接入时仓库还没有已发布 Release；初始 main CI 的 Windows 路径断言问题已修复。
+[PR #1](https://github.com/morinyan/electron-lab/pull/1) 已合并到 main。2026-12-17 核查时，[v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0) 与 [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 均为已公开的稳定 Release，GitHub latest 指向 v1.0.1。v1.0.1 的源码提交为 25883c3ef58be082b57a3ec3bba0c994c9a7b35d，该提交已进入 main 历史。
 
-已验证的安装包运行：[50012541117](https://github.com/morinyan/electron-lab/actions/runs/50012541117)。五个平台/架构全部成功，verified-release-assets 已上传；PR 中 draft 作业按设计跳过。
+| 版本                                                                   | 源码提交                                                                                            | 完整云端构建                                                                               | 免费来源签名                                                                         |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0) | [bdba658](https://github.com/morinyan/electron-lab/commit/bdba658ddced1ad7102e49069c34877adbcd0499) | [50019039633](https://github.com/morinyan/electron-lab/actions/runs/50019039633)，全部成功 | [GitHub attestation](https://github.com/morinyan/electron-lab/attestations/82754558) |
+| [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) | [25883c3](https://github.com/morinyan/electron-lab/commit/25883c3ef58be082b57a3ec3bba0c994c9a7b35d) | [50019823627](https://github.com/morinyan/electron-lab/actions/runs/50019823627)，全部成功 | [GitHub attestation](https://github.com/morinyan/electron-lab/attestations/82756560) |
 
-Draft Release 不对公开客户端可见。首个版本公开前，客户端提示暂无公开版本或未满足条件是正常结果。
+两个版本均完成五目标安装包、聚合、sign、verify-signatures 和 draft 作业，随后公开发布。每个 Release 有 22 个附件：9 份安装文件、5 份 blockmap、4 份更新 YAML，以及发行清单、发行说明、SHA256SUMS.txt 和 provenance.sigstore.json。前 21 份资产均受真实 Sigstore 数字签名证明覆盖，bundle 在签名后加入。
+
+公开 Release 可以直接下载安装文件；草稿不会被默认客户端读取。v1.0.0 可作为旧版本学习基线，v1.0.1 可作为升级目标。云端构建和签名验证成功不等于已在所有平台完成首次安装或跨版本升级，系统签名边界见 [SIGNING](SIGNING.md)。
+
+macOS arm64 的两份公开 ZIP 已完成独立摘要与来源验签，并通过 1.0.0 → 1.0.1 真实更新检查和本地数据保留测试。复测方法见 [UPGRADE_TEST](UPGRADE_TEST.md)，实际结果和未验证的平台行为见 [VERIFICATION](VERIFICATION.md)。
 
 ## 工作流
 
@@ -34,11 +41,11 @@ Draft Release 不对公开客户端可见。首个版本公开前，客户端提
 | Linux   | x64   | ubuntu-24.04         | AppImage、deb |
 | Linux   | arm64 | ubuntu-24.04-arm     | AppImage、deb |
 
-这些 label 已在 GitHub 官方 runner-images 文档核查，使用常规 runner，不要求 larger runner。平台支持范围不等于本次已在这些云机器实测；runner 生命周期与免费额度仍以仓库当前计划为准。
+上述五个 runner 已用于 v1.0.0 和 v1.0.1 的成功安装包构建，使用常规 runner，不要求 larger runner。云端打包不会代替用户设备上的安装与升级验证；runner 生命周期与免费额度仍以仓库当前计划为准。
 
 每个构建作业使用 --publish never，只有五份构建全部成功后，只读聚合作业重新校验 staging SHA256、metadata 中的 SHA512、文件名和版本，生成 SHA256SUMS.txt 与 release-manifest.json，并上传 verified-release-assets。正式标签与从 main 发起的手动发行随后进入独立签名作业，完成 OIDC / Sigstore 来源签名，再由只读作业验证每个资产。只有依赖这些检查的独立草稿作业拥有 contents:write，使用 GitHub 自动提供的 github.token，不需要 PAT；PR 不执行签名和草稿作业。
 
-工作流始终保留 draft 状态。维护者检查下载、系统启动、发布说明和平台行为后，在 GitHub Release 页面点击 Publish release。刷新已公开版本会被拒绝；已发布资产不能由重跑流程悄悄替换。
+自动工作流完成后停留在 draft 状态，由维护者检查并公开发布；v1.0.0 与 v1.0.1 已完成公开步骤。刷新已公开版本会被拒绝，已发布资产不能由重跑流程悄悄替换。GitHub Release 页面正文可补充发布信息，已签名的 RELEASE_NOTES.md 附件保持其原始内容。
 
 ## 默认免费签名与验证
 
@@ -51,18 +58,18 @@ Release 附件 provenance.sigstore.json 是官方 action 输出的 JSON Sigstore
 下载完整 Release 后，在项目目录验证所有资产：
 
 ```sh
-gh release download v1.0.0 --repo morinyan/electron-lab --dir release-assets
+gh release download v1.0.1 --repo morinyan/electron-lab --dir release-assets
 node scripts/verify-release-assets.mjs --directory release-assets --repo morinyan/electron-lab --attestation
 ```
 
 脚本要求五目标齐全，拒绝不明文件、目录和符号链接，重新计算所有 SHA256 和 metadata 的 SHA512，并对包括 SHA256SUMS.txt 在内的每个资产调用官方 gh 验证。默认采用 manifest 的版本标签和构建源 SHA。只检查一个下载文件也可以：
 
 ```sh
-gh attestation verify Electron-Lab-1.0.0-win-x64.exe \
+gh attestation verify Electron-Lab-1.0.1-win-x64.exe \
   --repo morinyan/electron-lab \
   --bundle provenance.sigstore.json \
   --signer-workflow morinyan/electron-lab/.github/workflows/package.yml \
-  --source-ref refs/tags/v1.0.0 --deny-self-hosted-runners
+  --source-ref refs/tags/v1.0.1 --deny-self-hosted-runners
 ```
 
 由 tag 推送触发的证明绑定 refs/tags/vX.Y.Z 和标签提交，适合正式发布。手动工作流从 main 发起时，GitHub OIDC 身份绑定 refs/heads/main 与该次工作流的 main SHA，检出旧标签不会改变这个身份。验证此类重建时，显式传 --source-ref refs/heads/main --source-digest WORKFLOW_MAIN_SHA；release-manifest.json 的 sourceRef 仍记录实际构建的标签提交。正式发布优先使用标签触发，避免把两种 source 身份混淆。
@@ -81,12 +88,12 @@ gh attestation verify Electron-Lab-1.0.0-win-x64.exe \
 ## 维护者发布步骤
 
 1. 修改代码并更新 CHANGELOG.md。
-2. 使用 npm version 1.0.1 --no-git-tag-version 更新 package.json 和 lockfile，运行 npm run check、npm run build、npm run test:e2e。
+2. 使用 npm version 1.0.2 --no-git-tag-version 更新 package.json 和 lockfile，运行 npm run check、npm run build、npm run test:e2e。1.0.2 是下一次发行示例，不要重建已经公开的版本标签。
 3. 提交并 review 更改，确认 CI 通过。以下 tag 命令会实际触发云端构建，由维护者决定何时执行：
 
 ```sh
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
 4. 等待 Build release installers 的五份安装包、聚合、sign、verify-signatures 和 draft 作业全部通过。

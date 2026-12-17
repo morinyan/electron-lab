@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "test:ui": "node scripts/verify-ui.mjs",
     "test:package": "node scripts/verify-package.mjs",
+    "test:upgrade": "node scripts/verify-upgrade.mjs",
     "check": "npm run typecheck && npm test",
     "icons": "node scripts/generate-icons.mjs",
     "pack": "npm run build && npm run icons && electron-builder --dir",

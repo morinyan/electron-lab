@@ -5,7 +5,7 @@
 | 检查                  | 实际结果                                                                         |
 | --------------------- | -------------------------------------------------------------------------------- |
 | TypeScript 与源码格式 | npm run typecheck、format:check 通过                                             |
-| 核心测试              | 51 项通过；原有安全/数据/Worker、19 项更新策略与 11 项发布/权限测试              |
+| 核心测试              | 56 项通过；覆盖安全、数据、Worker、更新策略、发布资产和来源验签权限              |
 | Electron E2E          | 15 项通过；从 lab://app 加载真正的桌面应用                                       |
 | 笔记多窗口            | 不同文档并发按 ID 合并；真实 650ms 自动保存；删除后的迟到更新拒绝                |
 | 原生菜单              | 菜单新建唯一笔记，主窗选中新文档，独立笔记窗保留原文档                           |
@@ -20,7 +20,7 @@
 
 自动化测试会替换原生文件选择和确认对话框，实际文件操作、IPC、窗口、进程与崩溃仍然真实运行。剪贴板测试恢复原始内容。打包版测试仅通过启动参数临时开放本机 Chromium CDP；日常应用不默认开放调试端口。
 
-这些结果验证了本机教学客户端。Windows / Linux 的实际系统行为、硬件访问、商店能力、Developer ID 签名、公证和签名安装包的真实更新尚未在本次任务中完成验证。对应的入口、代码与实践条件见能力矩阵和发布指南。两个窗口同时编辑同一笔记仍采用最后提交覆盖；后端提供 expectedUpdatedAt 冲突检查，前端未实现实时协同编辑。
+这些结果验证了本机教学客户端，以及下文记录的公开发行包来源签名和 macOS 手动替换兼容性。Windows / Linux 的实际安装、自动升级、硬件访问、商店能力、Developer ID 签名和公证仍未在本机完成验证。对应入口、代码与实践条件见能力矩阵和发布指南。两个窗口同时编辑同一笔记仍采用最后提交覆盖；后端提供 expectedUpdatedAt 冲突检查，前端未实现实时协同编辑。
 
 复测命令：
 
@@ -35,17 +35,35 @@ npm run test:package
 
 生成的教学应用位于 release/mac-arm64/Electron Lab.app。DMG、ZIP 和校验文件在 release/。教学包的 ad hoc 签名供本机启动使用，默认 GitHub 发行支持免发行证书包，仍可能显示系统安全提示；macOS 可信自动安装需要受支持的签名基线与公证。
 
-## GitHub Releases 改动的本次验证
+## 公开发行与免费来源签名
 
-- 公开仓库 morinyan/electron-lab 已存在，发布列表为空；公开的 releases/latest 返回无稳定版本，不声称已完成线上升级。
-- 初始 GitHub CI 的 macOS 与 Linux 检查成功；Windows 失败由测试根目录 /tmp 未规范化造成，本次已改为系统临时目录与 path.resolve。
-- 更新策略与发布聚合测试均通过，真实 Electron 的 15 项回归通过，界面与打包版启动、数据重启检查通过。
-- 新的 macOS arm64 DMG / ZIP 已生成，latest-mac.yml 的每个安装文件 SHA512 与实际字节匹配，release-policy 的 macSigned 为 false。
-- 五目标云端安装包工作流与草稿发布配置已完成；是否已在 GitHub 运行以对应 PR / Actions 的实时结果为准，配置存在不能代替运行通过。
-- 可选 Developer ID 签名和 Apple 公证模式未使用真实凭据执行，Windows / Linux 的最终下载安装与各平台系统安全策略仍需对应终端验证。
+[PR #1](https://github.com/morinyan/electron-lab/pull/1) 已合并到 main，v1.0.0 与 v1.0.1 均已公开。匿名请求 GitHub releases/latest 实际返回 v1.0.1、draft=false、prerelease=false 和 22 个完整附件。
 
-GitHub 草稿 PR #1 的第二轮 CI（run 50010344854）已经全部通过：macOS arm64、Windows x64、Linux x64 的检查与目录包，以及 macOS 真实 Electron 的 15 项回归。新的 PR 五目标完整安装包构建结果以实时 Actions 为准。
+| 版本                                                                   | 来源提交                                 | 完整发行工作流                                                                             | 签名证明                                                                   |
+| ---------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0) | bdba658ddced1ad7102e49069c34877adbcd0499 | [50019039633](https://github.com/morinyan/electron-lab/actions/runs/50019039633)，全部成功 | [82754558](https://github.com/morinyan/electron-lab/attestations/82754558) |
+| [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) | 25883c3ef58be082b57a3ec3bba0c994c9a7b35d | [50019823627](https://github.com/morinyan/electron-lab/actions/runs/50019823627)，全部成功 | [82756560](https://github.com/morinyan/electron-lab/attestations/82756560) |
 
-完整云端安装包首轮已生成并校验 macOS arm64/x64，Linux 缺失 DEB maintainer 字段和架构文件名差异、Windows 重复资源复制已定位并修复。修复后的五目标结果以 PR 最新的 Build release installers 检查为准。
+两次工作流都完成 macOS arm64/x64、Windows x64、Linux x64/arm64 的真实安装包构建，重新验证 SHA256 与元数据 SHA512，并用 GitHub OIDC / Sigstore 为 21 个最终发行资产签名。逐资产官方验签通过后创建草稿，再公开发行；每个版本另附 provenance.sigstore.json，共 22 个附件。
 
-最终五目标云端安装包及汇总已全部通过：[Build release installers 50012541117](https://github.com/morinyan/electron-lab/actions/runs/50012541117)。Windows x64、Linux x64/arm64、macOS arm64/x64 的安装文件都已校验并上传，verified-release-assets 含完整安装包、更新元数据与 SHA256SUMS；PR 发布作业按设计跳过，未创建公开 Release。
+本机独立下载两个版本的 SHA256SUMS.txt 和 release-manifest.json，分别通过官方 gh attestation verify。随后从公开 Release 下载两份 macOS arm64 ZIP，重新计算摘要并通过实际密码学验签，固定了 morinyan/electron-lab、package.yml、各自 refs/tags/vX.Y.Z、完整来源提交和 GitHub Hosted Runner。两份解包应用的 codesign --verify --deep --strict 也通过，签名类型为 ad hoc。
+
+| macOS arm64 ZIP                  | 实际 SHA256                                                      |
+| -------------------------------- | ---------------------------------------------------------------- |
+| Electron-Lab-1.0.0-mac-arm64.zip | 82b2d3de4f0a3e3602e8d2ebc1f67e9be8061fdae2494b4211848fc43a3531a4 |
+| Electron-Lab-1.0.1-mac-arm64.zip | 50f79407c5960a22c2603b9f29ec92ece33e98622b051e69a7baae25e6b4035d |
+
+这是已执行的免费来源签名，不是 Apple Developer ID、公证或 Windows Authenticode。SignPath Foundation 尚未申请获准。完整验证命令见 [FREE_SIGNING](FREE_SIGNING.md)。
+
+## 真实发行包的跨版本验证
+
+2026-12-17 17:45–17:46（Asia/Shanghai），在 macOS arm64 执行 npm run test:upgrade，使用两份已验证的公开发行应用和同一独立临时 userData。脚本退出码为 0，upgrade.json 的 ok 为 true。
+
+- 实际运行版本依次为 1.0.0 和 1.0.1；核对了自有进程 PID、isPackaged、ASAR 路径和隔离工作区。
+- 1.0.0 的 update.check 实际报告 mode=real、source=github、status=available、version=1.0.1、installMode=manual，并返回正确公开 Release 地址和 arm64 ZIP；应用界面显示“发现新版本”。
+- 关闭旧版后启动新版，所有旧有笔记、任务、设置、完成课程和收藏均保留；深色主题实际恢复。
+- 两个自有应用进程正常退出，独立临时 profile 已清理；完整 JSON、前后工作区快照和两张截图保留在 .runtime/published/upgrade/。日常工作区和已有应用进程不参与验证。
+
+这是两份真实发行应用使用相同工作区的手动替换兼容性测试。脚本从各自解包目录启动，没有把应用复制进 /Applications，没有执行 macOS 自动安装。CLI 下载也不证明浏览器 quarantine 下的 Gatekeeper 首次安装通过；safeStorage、钥匙串、Cookie 身份和 Windows / Linux 实际安装升级未包含在本次结果中。
+
+复测步骤与各平台人工验收见 [安装与跨版本升级验证](UPGRADE_TEST.md)。已公开版本的标签与安装资产保持原样，后续复测脚本和文档改动进入 main；再次发布应采用更高版本。

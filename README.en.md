@@ -34,7 +34,9 @@ npm run dev starts the real desktop client with renderer hot reload. npm run dev
 
 ## Download an installer
 
-Use the [public GitHub Releases](https://github.com/morinyan/electron-lab/releases). Select an installer matching your operating system and architecture. If no stable release is available yet, run from source. GitHub's source archive is not a desktop installer.
+Download the [latest stable release, v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1), selecting an installer matching your operating system and architecture. To try upgrading, install [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0) first and check for a new version inside the application. GitHub's source archive contains source code rather than a desktop installer.
+
+Both releases include free GitHub OIDC / Sigstore provenance signatures, checksums and update metadata. The [installation and upgrade guide](docs/UPGRADE_TEST.md) describes download verification and the 1.0.0 → 1.0.1 test, including retention of notes, tasks, progress and settings. The default macOS build uses manual application replacement.
 
 | Platform          | Default artifact        | Default update path                              |
 | ----------------- | ----------------------- | ------------------------------------------------ |
