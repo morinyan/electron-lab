@@ -74,6 +74,13 @@ try {
     undefined,
     { timeout: 12000 },
   );
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.update-guide')?.classList.contains('simulation') &&
+      document.querySelector('.update-state-icon')?.classList.contains('downloaded'),
+    undefined,
+    { timeout: 5000 },
+  );
   await page.screenshot({ path: path.join(screenshotDir, 'updates.png') });
   await page.getByRole('button', { name: '学习概览', exact: true }).click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');

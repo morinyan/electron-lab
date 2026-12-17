@@ -26,18 +26,20 @@ Electron Lab 将这些能力放进同一个真实客户端：**70 项课程、10
 
 ### 直接使用安装包
 
-从 [最新稳定版 v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 下载与你的系统和处理器匹配的安装包。要体验升级流程，可先安装 [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0)，再从应用的“发布与更新”检查新版。GitHub 的 Source code 压缩包是源码，不是桌面安装器。
+本轮升级体验目标是 **v1.0.1 → v1.0.2（待发布）**。已经安装 [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 的使用者，可以在 v1.0.2 公开后直接从应用的“发布与更新”检查新版。新版公开后也可从 [最新稳定版下载页](https://github.com/morinyan/electron-lab/releases/latest) 下载匹配系统与处理器的安装包；当前公开稳定版仍为 v1.0.1。GitHub 的 Source code 压缩包是源码，不是桌面安装器。
 
-| 系统                        | 文件                           | 默认发行方式                            | 更新方式                               |
-| --------------------------- | ------------------------------ | --------------------------------------- | -------------------------------------- |
-| macOS Apple Silicon / Intel | 对应 arm64 / x64 的 DMG 或 ZIP | ad hoc 临时签名，无需 Developer ID 账号 | 检查 GitHub 版本，手动下载并替换应用   |
-| Windows x64                 | NSIS EXE                       | 未签名，直接分发                        | 已安装应用可下载、校验并经确认安装更新 |
-| Linux x64 / arm64           | AppImage                       | 无发行证书                              | 从实际 AppImage 启动时支持更新         |
-| Linux x64 / arm64           | DEB                            | 无发行证书，本地包安装                  | 下载新版后由系统包管理器安装           |
+| 系统                        | 文件                           | 默认发行方式                            | 更新方式                                    |
+| --------------------------- | ------------------------------ | --------------------------------------- | ------------------------------------------- |
+| macOS Apple Silicon / Intel | 对应 arm64 / x64 的 DMG 或 ZIP | ad hoc 临时签名，无需 Developer ID 账号 | 检查版本、打开 Release 下载，退出后替换应用 |
+| Windows x64                 | NSIS EXE                       | 未签名，直接分发                        | 确认下载，等待校验，再确认安装并重启        |
+| Linux x64 / arm64           | AppImage                       | 无发行证书                              | 从实际 AppImage 启动，分别确认下载与安装    |
+| Linux x64 / arm64           | DEB                            | 无发行证书，本地包安装                  | 下载新版后由系统包管理器安装                |
 
 免发行证书并不意味着没有系统提示。macOS Gatekeeper、Windows SmartScreen / Smart App Control、企业策略、Linux 运行库和文件权限仍然生效。请阅读 [安装与签名说明](docs/SIGNING.md)，其中包含官方依据、手动安装步骤和各平台的限制。
 
-两个版本都提供免费 GitHub OIDC / Sigstore 来源签名、校验清单与更新元数据。[安装与跨版本升级验证](docs/UPGRADE_TEST.md) 说明如何验证下载来源、测试 1.0.0 → 1.0.1，以及检查笔记、任务、进度与设置是否保留。macOS 默认使用手动替换应用的升级方式。
+新版公开后，在“发布与更新”点击“检查真实更新”，确认目标为 1.0.2。macOS 点击“到 Release 下载更新”，下载同架构 DMG / ZIP，验证来源后完全退出应用，把新版 `.app` 替换到原来的位置，再启动检查版本和本地数据。Windows NSIS 与真实 Linux AppImage 分别确认“下载”和“安装并重启”，等待下载与校验完成后再安装。
+
+已公开的 v1.0.0 与 v1.0.1 提供真实 GitHub OIDC / Sigstore 来源签名、校验清单与更新元数据。[安装与跨版本升级验证](docs/UPGRADE_TEST.md) 保留 1.0.0 → 1.0.1 的历史验签及 macOS arm64 数据保留实测，并说明如何检查笔记、任务、进度与设置。1.0.1 → 1.0.2 的本轮结果应以新版公开后的实际验收为准。
 
 ### 从源码运行
 

@@ -110,7 +110,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm run electron:install
+      - name: Install the Electron runtime
+        run: node scripts/install-electron-ci.mjs
+        timeout-minutes: 11
       - run: npm run build
       - run: npm run icons
       - name: Build without publishing

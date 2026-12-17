@@ -34,16 +34,18 @@ npm run dev starts the real desktop client with renderer hot reload. npm run dev
 
 ## Download an installer
 
-Download the [latest stable release, v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1), selecting an installer matching your operating system and architecture. To try upgrading, install [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0) first and check for a new version inside the application. GitHub's source archive contains source code rather than a desktop installer.
+The next upgrade exercise is **v1.0.1 → v1.0.2 (not yet published)**. If you already have [v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) installed, check for the new version in the application's release/update panel once v1.0.2 becomes public. After publication, the [latest stable download page](https://github.com/morinyan/electron-lab/releases/latest) will provide matching installers; the current public stable version is still v1.0.1. GitHub's source archive contains source code rather than a desktop installer.
 
-Both releases include free GitHub OIDC / Sigstore provenance signatures, checksums and update metadata. The [installation and upgrade guide](docs/UPGRADE_TEST.md) describes download verification and the 1.0.0 → 1.0.1 test, including retention of notes, tasks, progress and settings. The default macOS build uses manual application replacement.
+Once the release is public, select “检查真实更新” (check for real updates) and confirm that the target is 1.0.2. On macOS, open the Release page from the update panel, download and verify the matching DMG / ZIP, quit the application, replace the `.app` at its existing location, and reopen it. Windows NSIS and a running Linux AppImage require separate download and installation confirmation; wait for verification to finish before selecting “安装并重启” (install and restart). Check the new version and retained local data after restarting.
 
-| Platform          | Default artifact        | Default update path                              |
-| ----------------- | ----------------------- | ------------------------------------------------ |
-| macOS arm64 / x64 | Ad hoc signed DMG / ZIP | Check releases, download and replace manually    |
-| Windows x64       | Unsigned NSIS EXE       | Download, verify, and install after confirmation |
-| Linux x64 / arm64 | AppImage                | Update when running the actual AppImage          |
-| Linux x64 / arm64 | DEB                     | Download and install using the package manager   |
+The published v1.0.0 and v1.0.1 releases include real GitHub OIDC / Sigstore provenance signatures, checksums and update metadata. The [installation and upgrade guide](docs/UPGRADE_TEST.md) preserves the historical 1.0.0 → 1.0.1 verification and macOS arm64 data-retention test, including notes, tasks, progress and settings. Results for the new 1.0.1 → 1.0.2 exercise must come from testing after v1.0.2 is published.
+
+| Platform          | Default artifact        | Default update path                                      |
+| ----------------- | ----------------------- | -------------------------------------------------------- |
+| macOS arm64 / x64 | Ad hoc signed DMG / ZIP | Open the Release, download, quit and replace the app     |
+| Windows x64       | Unsigned NSIS EXE       | Download, verify, and install after confirmation         |
+| Linux x64 / arm64 | AppImage                | Confirm download and installation in the actual AppImage |
+| Linux x64 / arm64 | DEB                     | Download and install using the package manager           |
 
 The default build requires no additional Apple or Microsoft developer account or commercial signing certificate. This does **not** guarantee warning-free installation. Gatekeeper, SmartScreen, Smart App Control, enterprise policies, runtime libraries, and filesystem permissions still apply. See the [official-source research](docs/SIGNING.md) before installing or distributing a build.
 

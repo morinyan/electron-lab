@@ -3170,6 +3170,89 @@ kbd {
   font-weight: 400;
   letter-spacing: -1px;
 }
+.update-guide {
+  margin-bottom: 22px;
+}
+.update-guide.simulation {
+  border-color: #d9a58a66;
+}
+.update-guide-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.update-guide-heading > svg {
+  color: var(--accent-deep);
+}
+.update-guide-heading h2 {
+  font-size: 14px;
+  font-weight: 500;
+}
+.update-guide-heading > .tag {
+  margin-left: auto;
+}
+.update-guide-versions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin: 18px 0 14px;
+}
+.update-guide-versions > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.update-guide-versions span {
+  color: var(--muted);
+  font-size: 10px;
+}
+.update-guide-versions strong {
+  font:
+    22px 'SFMono-Regular',
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.update-guide-versions > svg {
+  color: var(--faint);
+}
+.update-guide > p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.update-guide ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  counter-reset: update-guide-step;
+}
+.update-guide li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.update-guide li::before {
+  counter-increment: update-guide-step;
+  content: counter(update-guide-step);
+  width: 19px;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font: 9px monospace;
+  color: var(--accent-deep);
+}
 .update-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 330px;
@@ -3226,38 +3309,6 @@ kbd {
   font-size: 8px;
   color: var(--faint);
   margin-top: 14px;
-}
-.update-stage-flow {
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 25px;
-  padding-top: 18px;
-}
-.update-stage-flow > div {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  color: var(--faint);
-  font-size: 9px;
-}
-.update-stage-flow > div > span {
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 8px monospace;
-}
-.update-stage-flow > .active {
-  color: var(--accent-deep);
-}
-.update-stage-flow > .active > span {
-  background: var(--soft-accent);
-  border-color: #a2c98550;
 }
 .download-progress {
   margin: 20px auto;

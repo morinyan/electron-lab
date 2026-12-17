@@ -13,9 +13,19 @@
 
 两个版本均完成五目标安装包、聚合、sign、verify-signatures 和 draft 作业，随后公开发布。每个 Release 有 22 个附件：9 份安装文件、5 份 blockmap、4 份更新 YAML，以及发行清单、发行说明、SHA256SUMS.txt 和 provenance.sigstore.json。前 21 份资产均受真实 Sigstore 数字签名证明覆盖，bundle 在签名后加入。
 
-公开 Release 可以直接下载安装文件；草稿不会被默认客户端读取。v1.0.0 可作为旧版本学习基线，v1.0.1 可作为升级目标。云端构建和签名验证成功不等于已在所有平台完成首次安装或跨版本升级，系统签名边界见 [SIGNING](SIGNING.md)。
+公开 Release 可以直接下载安装文件；草稿不会被默认客户端读取。本轮准备以 v1.0.1 为已安装基线，发布 v1.0.2 供体验升级。v1.0.2 当前尚未公开，也没有在本页记作已验签或已实测版本。云端构建和签名验证成功不等于已在所有平台完成首次安装或跨版本升级，系统签名边界见 [SIGNING](SIGNING.md)。
 
 macOS arm64 的两份公开 ZIP 已完成独立摘要与来源验签，并通过 1.0.0 → 1.0.1 真实更新检查和本地数据保留测试。复测方法见 [UPGRADE_TEST](UPGRADE_TEST.md)，实际结果和未验证的平台行为见 [VERIFICATION](VERIFICATION.md)。
+
+## 本轮升级体验：1.0.1 → 1.0.2
+
+v1.0.2 公开成为稳定 Release 后，已经安装 v1.0.1 的使用者即可在“发布与更新”点击“检查真实更新”，确认目标版本、GitHub 来源与对应架构。当前公开 latest 仍为 v1.0.1，在新版公开前没有可安装的新版本是正常结果。新版发布后也可从 [最新稳定版下载页](https://github.com/morinyan/electron-lab/releases/latest) 获取安装文件。
+
+- **macOS**：检查发现新版后点击“到 Release 下载更新”，下载并验证同架构 DMG / ZIP，完全退出应用，将新版 `.app` 替换到原来位置，再启动确认 1.0.2 和本地工作区。默认 ad hoc 包使用这个手动升级流程。
+- **Windows NSIS**：确认下载，等待校验完成，再确认“安装并重启”；重启后从应用检查实际版本和已保存数据。
+- **Linux AppImage**：从真实且可写的旧版 AppImage 启动，确认下载与校验，再确认安装；重启核对版本和数据。DEB 继续使用系统包管理器安装新版。
+
+建议升级前导出工作区备份，并记录笔记、任务、进度、收藏和设置。现有 1.0.0 → 1.0.1 记录是历史证据；本轮 1.0.1 → 1.0.2 的结果应在新版公开并完成真实验收后补充。
 
 ## 工作流
 
@@ -55,21 +65,21 @@ sign 作业只有 contents:read、id-token:write、attestations:write，不 chec
 
 Release 附件 provenance.sigstore.json 是官方 action 输出的 JSON Sigstore bundle。它在最终资产生成并签署以后单独加入，不能把自己的 hash 写进之前签署的 SHA256SUMS.txt。bundle 本身通过签名验证；SHA256SUMS.txt 也作为独立签名 subject，能验证其覆盖的所有文件。与只核对下载页上的散列相比，这份证明还绑定了仓库和实际签名工作流身份。
 
-下载完整 Release 后，在项目目录验证所有资产：
+v1.0.2 公开后，下载该版本的完整 Release，在项目目录验证所有资产。以下是待上线版本的验证命令示例，当前不代表这些验证已经执行成功：
 
 ```sh
-gh release download v1.0.1 --repo morinyan/electron-lab --dir release-assets
+gh release download v1.0.2 --repo morinyan/electron-lab --dir release-assets
 node scripts/verify-release-assets.mjs --directory release-assets --repo morinyan/electron-lab --attestation
 ```
 
 脚本要求五目标齐全，拒绝不明文件、目录和符号链接，重新计算所有 SHA256 和 metadata 的 SHA512，并对包括 SHA256SUMS.txt 在内的每个资产调用官方 gh 验证。默认采用 manifest 的版本标签和构建源 SHA。只检查一个下载文件也可以：
 
 ```sh
-gh attestation verify Electron-Lab-1.0.1-win-x64.exe \
+gh attestation verify Electron-Lab-1.0.2-win-x64.exe \
   --repo morinyan/electron-lab \
   --bundle provenance.sigstore.json \
   --signer-workflow morinyan/electron-lab/.github/workflows/package.yml \
-  --source-ref refs/tags/v1.0.1 --deny-self-hosted-runners
+  --source-ref refs/tags/v1.0.2 --deny-self-hosted-runners
 ```
 
 由 tag 推送触发的证明绑定 refs/tags/vX.Y.Z 和标签提交，适合正式发布。手动工作流从 main 发起时，GitHub OIDC 身份绑定 refs/heads/main 与该次工作流的 main SHA，检出旧标签不会改变这个身份。验证此类重建时，显式传 --source-ref refs/heads/main --source-digest WORKFLOW_MAIN_SHA；release-manifest.json 的 sourceRef 仍记录实际构建的标签提交。正式发布优先使用标签触发，避免把两种 source 身份混淆。
@@ -88,12 +98,12 @@ gh attestation verify Electron-Lab-1.0.1-win-x64.exe \
 ## 维护者发布步骤
 
 1. 修改代码并更新 CHANGELOG.md。
-2. 使用 npm version 1.0.2 --no-git-tag-version 更新 package.json 和 lockfile，运行 npm run check、npm run build、npm run test:e2e。1.0.2 是下一次发行示例，不要重建已经公开的版本标签。
+2. 使用 npm version 1.0.3 --no-git-tag-version 更新 package.json 和 lockfile，运行 npm run check、npm run build、npm run test:e2e。以下以本轮 v1.0.2 之后的 v1.0.3 为下一次发行示例，不要重建已经公开的版本标签。
 3. 提交并 review 更改，确认 CI 通过。以下 tag 命令会实际触发云端构建，由维护者决定何时执行：
 
 ```sh
-git tag v1.0.2
-git push origin v1.0.2
+git tag v1.0.3
+git push origin v1.0.3
 ```
 
 4. 等待 Build release installers 的五份安装包、聚合、sign、verify-signatures 和 draft 作业全部通过。

@@ -101,14 +101,38 @@ export function Updates({ run, navigate }: PageProps) {
     const result = await run(action, payload, true);
     if (result.ok && result.data) setState(result.data as UpdateState);
   }
-  const stage =
-    state.status === 'downloaded'
-      ? 4
-      : state.status === 'downloading'
-        ? 2
-        : state.status === 'available'
-          ? 1
-          : 0;
+  const simulated = state.mode === 'simulation';
+  const manual = state.installMode === 'manual';
+  const automatic = state.installMode === 'automatic';
+  const checkedVersion = state.version
+    ? 'v' + state.version
+    : state.status === 'checking'
+      ? '检查中…'
+      : state.checkedAt
+        ? '暂无版本信息'
+        : '待检查';
+  const updateSteps = simulated
+    ? ['模拟检查', '模拟下载与校验', '观察结果，不安装']
+    : manual
+      ? [
+          '检查发现新版',
+          '手动下载对应安装包',
+          bridge.platform === 'darwin' ? '退出并替换 .app' : '手动安装新版',
+        ]
+      : automatic
+        ? ['检查发现新版', '确认下载，等待校验', '确认安装并重启']
+        : ['安装桌面客户端', '检查真实更新', '按显示的方式更新'];
+  const updateGuidance = simulated
+    ? '这里的目标版本和进度仅用于教学。模拟不会替换当前客户端；点击“检查真实更新”可返回真实更新流程。'
+    : manual
+      ? bridge.platform === 'darwin'
+        ? '本机使用手动更新：下载对应架构的安装包，完全退出 Electron Lab，再在原位置替换 .app。重新启动后核对版本和已保存的笔记、设置。'
+        : '本机使用手动更新：下载对应架构的新包，DEB 交给系统包管理器安装，AppImage 手动替换应用文件。重新启动后核对版本和已保存内容。'
+      : automatic
+        ? state.canInstall
+          ? '安装包已下载并校验。点击“安装并重启”并确认后，应用才会退出并安装新版；请先保存当前内容。'
+          : '发现新版后，先确认下载并等待校验完成，再单独确认安装并重启。完成下载不代表已经安装；重启后核对上方的当前版本。'
+        : '此环境可以学习更新流程。安装发行版客户端后，这里会显示实际支持的更新方式；右侧教学模拟可以单独体验状态变化。';
   return (
     <div className="page-enter">
       <PageHeading
@@ -147,6 +171,41 @@ export function Updates({ run, navigate }: PageProps) {
                   : '开发课堂'}
           </Tag>
         </div>
+      </section>
+      <section
+        className={'panel update-guide' + (simulated ? ' simulation' : '')}
+        aria-labelledby="update-guide-title"
+      >
+        <div className="update-guide-heading">
+          <Info size={17} />
+          <h2 id="update-guide-title">{simulated ? '教学模拟流程' : '本机更新流程'}</h2>
+          <Tag tone={simulated ? 'orange' : automatic ? 'mint' : ''}>
+            {simulated
+              ? '模拟 · 无实际安装'
+              : manual
+                ? '手动更新'
+                : automatic
+                  ? '下载与安装分别确认'
+                  : '学习环境'}
+          </Tag>
+        </div>
+        <div className="update-guide-versions" aria-label="当前版本与检查发现的版本">
+          <div>
+            <span>{isDesktop ? '当前已安装' : '当前预览版本'}</span>
+            <strong>v{state.currentVersion}</strong>
+          </div>
+          <ArrowRight size={20} aria-hidden="true" />
+          <div>
+            <span>{simulated ? '模拟目标版本' : '检查发现的版本'}</span>
+            <strong>{checkedVersion}</strong>
+          </div>
+        </div>
+        <p>{updateGuidance}</p>
+        <ol aria-label={simulated ? '教学模拟步骤' : '本机更新步骤'}>
+          {updateSteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
       </section>
       <div className="update-columns">
         <section className="panel update-panel">
@@ -249,14 +308,6 @@ export function Updates({ run, navigate }: PageProps) {
               <pre>{state.releaseNotes}</pre>
             </details>
           )}
-          <div className="update-stage-flow">
-            {['检查', '发现', '下载', '校验', '安装'].map((title, i) => (
-              <div className={i <= stage ? 'active' : ''} key={title}>
-                <span>{i < stage ? <Check size={12} /> : i + 1}</span>
-                {title}
-              </div>
-            ))}
-          </div>
         </section>
         <section className="panel simulation-panel">
           <Tag tone="orange">
