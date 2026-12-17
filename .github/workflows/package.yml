@@ -1,32 +1,160 @@
-name: Create teaching installers
+name: Build release installers
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing stable tag, exactly matching package.json (for example v1.0.0)'
+        required: true
+        type: string
+      signing_mode:
+        description: 'Default requires no developer account. mac-signed needs Developer ID and notarization secrets.'
+        type: choice
+        options: [unsigned, mac-signed]
+        default: unsigned
 permissions:
   contents: read
+concurrency:
+  group: installers-${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+  cancel-in-progress: false
 jobs:
-  package:
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || format('refs/tags/{0}', inputs.tag) }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Validate stable tag and package version
+        id: version
+        run: node scripts/prepare-release.mjs --tag "$RELEASE_TAG" --validate-only --github-output
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+  build:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        include:
+          - os: macos-15
+            platform: mac
+            arch: arm64
+          - os: macos-15-intel
+            platform: mac
+            arch: x64
+          - os: windows-2025
+            platform: win
+            arch: x64
+          - os: ubuntu-24.04
+            platform: linux
+            arch: x64
+          - os: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ needs.version.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+          cache: npm
       - run: npm ci
-      - run: npm run electron:install
       - run: npm run check
-      - run: npm run dist
-      - uses: actions/upload-artifact@v4
+      - run: npm run electron:install
+      - run: npm run build
+      - run: npm run icons
+      - name: Build without publishing
+        if: inputs.signing_mode != 'mac-signed' || matrix.platform != 'mac'
+        run: node scripts/release.mjs "$RELEASE_PLATFORM" "$RELEASE_ARCH"
+        shell: bash
+        env:
+          RELEASE_PLATFORM: ${{ matrix.platform }}
+          RELEASE_ARCH: ${{ matrix.arch }}
+          ELECTRON_LAB_RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          ELECTRON_LAB_SIGNING_MODE: unsigned
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Build optional signed and notarized macOS variant
+        if: github.event_name == 'workflow_dispatch' && inputs.signing_mode == 'mac-signed' && matrix.platform == 'mac'
+        run: node scripts/release.mjs "$RELEASE_PLATFORM" "$RELEASE_ARCH"
+        shell: bash
+        env:
+          RELEASE_PLATFORM: ${{ matrix.platform }}
+          RELEASE_ARCH: ${{ matrix.arch }}
+          ELECTRON_LAB_RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          ELECTRON_LAB_SIGNING_MODE: mac-signed
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Verify installer hashes and stage public artifacts
+        run: node scripts/verify-release.mjs --platform "$RELEASE_PLATFORM" --arch "$RELEASE_ARCH" --stage release-stage --signing-mode "$SIGNING_MODE"
+        shell: bash
+        env:
+          RELEASE_PLATFORM: ${{ matrix.platform }}
+          RELEASE_ARCH: ${{ matrix.arch }}
+          SIGNING_MODE: ${{ inputs.signing_mode || 'unsigned' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: electron-lab-${{ runner.os }}-installers
-          path: |
-            release/*.dmg
-            release/*.zip
-            release/*.exe
-            release/*.AppImage
-            release/*.deb
-            release/*.blockmap
+          name: release-${{ matrix.platform }}-${{ matrix.arch }}
+          path: release-stage/
+          if-no-files-found: error
+          retention-days: 14
+  draft:
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ needs.version.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: release-*
+          path: release-artifacts
+          merge-multiple: false
+      - name: Verify every target and merge update metadata
+        run: node scripts/release-collect.mjs --directory release-artifacts --output release-assets
+      - name: Create or refresh draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' > draft-state.txt 2>/dev/null; then
+            test "$(cat draft-state.txt)" = "true" || { echo 'Refusing to replace assets in an already published release.'; exit 1; }
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "Electron Lab $RELEASE_TAG" --notes-file release-assets/RELEASE_NOTES.md
+          fi
+          gh release edit "$RELEASE_TAG" --notes-file release-assets/RELEASE_NOTES.md
+          gh release upload "$RELEASE_TAG" release-assets/* --clobber
+      - name: Keep verified release artifacts before publication
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verified-release-assets
+          path: release-assets/
+          if-no-files-found: error
           retention-days: 14

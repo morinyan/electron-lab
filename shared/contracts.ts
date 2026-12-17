@@ -146,6 +146,7 @@ export const ACTIONS = [
   'update.download',
   'update.install',
   'update.simulate',
+  'update.openRelease',
   'clipboard.read',
   'clipboard.write',
   'clipboard.image',

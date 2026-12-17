@@ -9,3 +9,15 @@ playwright-report/
 .DS_Store
 *.log
 .env.local
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+AuthKey_*.p8
+build/release-policy.json
+release-stage/
+release-artifacts/
+release-assets/

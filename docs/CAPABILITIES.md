@@ -1,6 +1,6 @@
 # Electron 能力覆盖矩阵
 
-本项目包含 70 个课程、10 个类别和 112 个允许的主进程动作。课程以功能和工程链组织，下面的状态表示本项目的实际实现范围。它覆盖主要现代 Electron API 模块与常见桌面功能，不宣称每个 API 方法、所有参数组合或每个操作系统都已验证。
+本项目包含 70 个课程、10 个类别和 113 个允许的主进程动作。课程以功能和工程链组织，下面的状态表示本项目的实际实现范围。它覆盖主要现代 Electron API 模块与常见桌面功能，不宣称每个 API 方法、所有参数组合或每个操作系统都已验证。
 
 | 覆盖方式 | 数量 | 含义                                                         |
 | -------- | ---- | ------------------------------------------------------------ |
@@ -28,7 +28,7 @@ Electron 45 采用异步 ClipboardItem 剪贴板 API；不推荐旧 BrowserView�
 | powerMonitor、powerSaveBlocker、utilityProcess、worker_threads             | 电源感知、防休眠、两种后台计算和取消真实实现。                                                                                      |
 | net、session、Cookies、webRequest、DownloadItem、protocol                  | 有界网络、隔离会话、教学 Cookie/权限/请求头、下载、内部与外部协议真实实现。                                                         |
 | contentTracing、netLog、crashReporter                                      | 内容追踪与本地崩溃收集真实实现；netLog 分析和远程符号化提供扩展实践。                                                               |
-| autoUpdater / electron-updater                                             | 真实检查/下载/安装链已接入，需签名安装与有效 feed；教学模拟始终标注 simulation。                                                    |
+| autoUpdater / electron-updater                                             | 默认 GitHub Releases；NSIS / AppImage 下载校验与确认安装，macOS ad hoc 手动更新，签名版可自动安装；模拟始终标注 simulation。        |
 | webFrame、webFrameMain、ServiceWorkers                                     | 提供 frame、资源和离线缓存的源码与进程边界说明，不暴露任意脚本执行。                                                                |
 | TouchBar、ShareMenu、原生标签、Dock、Jump List、任务栏                     | 实际平台分支与入口；TouchBar 需要硬件，Jump List 等需 Windows。                                                                     |
 | inAppPurchase、pushNotifications、WebUSB/HID、Bluetooth、Serial            | 源码和完整链路说明，依赖商店身份、APNs 服务或真实硬件，未模拟成功。                                                                 |

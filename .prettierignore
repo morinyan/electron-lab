@@ -8,3 +8,6 @@ test-results
 playwright-report
 package-lock.json
 build
+release-stage
+release-artifacts
+release-assets

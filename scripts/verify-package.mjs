@@ -1,6 +1,6 @@
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, realpath, unlink } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, realpath, unlink, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 const { getCurrentFuseWire, FuseV1Options } = require('@electron/fuses');
 const root = process.cwd();
+const packageVersion = JSON.parse(await readFile('package.json', 'utf8')).version;
 if (process.platform !== 'darwin')
   throw new Error('当前脚本验证 macOS arm64 教学包；其他平台请使用对应系统。');
 const appPath = path.join(root, 'release/mac-arm64/Electron Lab.app');
@@ -99,7 +100,7 @@ try {
   const info = await invoke(page, 'app.info');
   assert.equal(info.ok, true);
   assert.equal(info.data.packaged, true);
-  assert.equal(info.data.electron, '45.8.1');
+  assert.equal(info.data.version, packageVersion);
   assert.match(info.data.appPath, /app[.]asar$/);
   assert.equal(info.data.userData, profile);
   await invoke(page, 'settings.update', { settings: { theme: 'dark' } });
@@ -118,8 +119,10 @@ try {
   const utility = await invoke(page, 'worker.run', { mechanism: 'utility', iterations: 200000 });
   assert.equal(utility.ok, true, utility.error);
   const update = await invoke(page, 'update.check');
-  assert.equal(update.data.mode, 'unconfigured');
-  assert.equal(update.data.status, 'unsupported');
+  assert.equal(update.data.mode, 'real');
+  assert.equal(update.data.source, 'github');
+  assert.equal(update.data.installMode, 'manual');
+  assert.ok(['not-available', 'available', 'error'].includes(update.data.status));
   await mkdir(path.join(root, '.runtime', 'screenshots'), { recursive: true });
   await page.screenshot({
     path: path.join(root, '.runtime', 'screenshots', 'packaged-dashboard.png'),
@@ -149,4 +152,5 @@ try {
   );
 } finally {
   await stop();
+  await rm(profile, { recursive: true, force: true });
 }

@@ -163,7 +163,7 @@ test('built Electron launches through the production protocol and secure preload
     'app.info',
   );
   expect(info.name).toBe('Electron Lab');
-  expect(info.version).toBe('1.0.0');
+  expect(info.version).toMatch(/^[0-9]+[.][0-9]+[.][0-9]+$/);
   expect(info.electron).toMatch(/^45\./);
   expect(info.userData).toBe(desktop.dataDir);
   const boundary = await desktop.page.evaluate(() => ({
@@ -755,12 +755,16 @@ test('webContents captures and exports the current classroom without system scre
 test('updates distinguish simulation, unsupported development mode and completed downloads', async ({
   desktop,
 }) => {
-  const unconfigured = await success<{ status: string; mode: string }>(
-    desktop.page,
-    'update.check',
-  );
-  expect(unconfigured.status).toBe('unsupported');
-  expect(unconfigured.mode).toBe('unconfigured');
+  const defaultGitHub = await success<{
+    status: string;
+    mode: string;
+    source: string;
+    installMode: string;
+  }>(desktop.page, 'update.check');
+  expect(defaultGitHub.status).toBe('unsupported');
+  expect(defaultGitHub.mode).toBe('real');
+  expect(defaultGitHub.source).toBe('github');
+  expect(defaultGitHub.installMode).toBe('unavailable');
   await success(desktop.page, 'settings.update', {
     settings: { updateFeed: 'http://127.0.0.1:8787/' },
   });
