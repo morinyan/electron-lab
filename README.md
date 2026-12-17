@@ -115,6 +115,8 @@ flowchart LR
 
 默认更新源是公开的 morinyan/electron-lab GitHub Releases。使用者无需配置地址或登录 GitHub；客户端不包含 GH_TOKEN、GITHUB_TOKEN 或个人访问令牌。
 
+正式发行还会免费生成 GitHub OIDC / Sigstore 数字签名证明，覆盖安装包、更新元数据和校验文件。下载 provenance.sigstore.json 后，可使用 gh attestation verify 验证仓库、工作流、标签和文件摘要。它证明构建来源，不替代操作系统发行证书；完整说明与可申请的 Windows 免费签名资料见 [FREE_SIGNING](docs/FREE_SIGNING.md)。
+
 - 只有公开的稳定 Release 会进入默认更新流程。草稿、预发布、缺失安装文件或更新元数据都会明确反馈。
 - 启动自动检查可在设置中启用。下载和安装分别确认，不会未经确认重启应用。
 - macOS 默认免证书包提供手动更新；可选的 Developer ID 签名 / 公证发布流程满足条件后才启用 macOS 自动安装。

@@ -24,7 +24,7 @@ Draft Release 不对公开客户端可见。首个版本公开前，客户端提
 
 普通 PR 会从完整 head SHA 运行五目标安装包与只读聚合，上传 verified-release-assets 供下载检查。PR 不需要版本 tag，不读取签名 secrets，不拥有写权限，不创建或刷新 Release。该产物是源码预览，不能当成已公开的稳定发行版。
 
-.github/workflows/package.yml 在 v* tag 推送时运行，也可在 Actions 中手动选择一个已经存在的稳定 tag。版本必须完全符合 vX.Y.Z 并与 package.json 以及 package-lock.json 的两个根版本相同。当前仅支持 stable 版本，预发行渠道需要另行设计。
+.github/workflows/package.yml 在 v* tag 推送时运行，也可从 main 的 Actions 页面手动选择一个已经存在、并入 main 的稳定 tag。版本必须完全符合 vX.Y.Z 并与 package.json 以及 package-lock.json 的两个根版本相同。当前仅支持 stable 版本，预发行渠道需要另行设计。
 
 | 平台    | 架构  | GitHub Hosted Runner | 产物          |
 | ------- | ----- | -------------------- | ------------- |
@@ -36,9 +36,38 @@ Draft Release 不对公开客户端可见。首个版本公开前，客户端提
 
 这些 label 已在 GitHub 官方 runner-images 文档核查，使用常规 runner，不要求 larger runner。平台支持范围不等于本次已在这些云机器实测；runner 生命周期与免费额度仍以仓库当前计划为准。
 
-每个构建作业使用 --publish never，只有五份构建全部成功后，只读聚合作业重新校验 staging SHA256、metadata 中的 SHA512、文件名和版本，生成 SHA256SUMS.txt 与 release-manifest.json，并上传 verified-release-assets。只有标签/手动发行的独立草稿作业拥有 contents:write，使用 GitHub 自动提供的 github.token，不需要 PAT；PR 明确跳过该作业。
+每个构建作业使用 --publish never，只有五份构建全部成功后，只读聚合作业重新校验 staging SHA256、metadata 中的 SHA512、文件名和版本，生成 SHA256SUMS.txt 与 release-manifest.json，并上传 verified-release-assets。正式标签与从 main 发起的手动发行随后进入独立签名作业，完成 OIDC / Sigstore 来源签名，再由只读作业验证每个资产。只有依赖这些检查的独立草稿作业拥有 contents:write，使用 GitHub 自动提供的 github.token，不需要 PAT；PR 不执行签名和草稿作业。
 
 工作流始终保留 draft 状态。维护者检查下载、系统启动、发布说明和平台行为后，在 GitHub Release 页面点击 Publish release。刷新已公开版本会被拒绝；已发布资产不能由重跑流程悄悄替换。
+
+## 默认免费签名与验证
+
+公开仓库默认使用 GitHub 官方 actions/attest v4，固定到完整 commit SHA。GitHub 使用工作流的 OIDC 临时身份向 Sigstore 申请短期签名证书，为全部安装包、blockmap、latest*.yml、release-manifest.json、RELEASE_NOTES.md 和 SHA256SUMS.txt 生成带数字签名的构建来源证明。无需新增第三方服务账号、长期私钥、PAT 或平台证书 secrets；GitHub Free 等当前计划的公开仓库支持此能力。
+
+sign 作业只有 contents:read、id-token:write、attestations:write，不 checkout 项目、不安装依赖、不运行 tag 中的应用脚本。它通过 GitHub API 独立确认标签的完整 SHA 与构建源一致，并且该提交已在 main 历史中。普通 PR 只运行只读预览，不获得 OIDC 签名权限。verify-signatures 作业只有 contents:read，必须逐文件通过 gh attestation verify 的仓库、工作流、源 ref、源 SHA 和 GitHub Hosted Runner 条件；失败不会生成草稿 Release。
+
+Release 附件 provenance.sigstore.json 是官方 action 输出的 JSON Sigstore bundle。它在最终资产生成并签署以后单独加入，不能把自己的 hash 写进之前签署的 SHA256SUMS.txt。bundle 本身通过签名验证；SHA256SUMS.txt 也作为独立签名 subject，能验证其覆盖的所有文件。与只核对下载页上的散列相比，这份证明还绑定了仓库和实际签名工作流身份。
+
+下载完整 Release 后，在项目目录验证所有资产：
+
+```sh
+gh release download v1.0.0 --repo morinyan/electron-lab --dir release-assets
+node scripts/verify-release-assets.mjs --directory release-assets --repo morinyan/electron-lab --attestation
+```
+
+脚本要求五目标齐全，拒绝不明文件、目录和符号链接，重新计算所有 SHA256 和 metadata 的 SHA512，并对包括 SHA256SUMS.txt 在内的每个资产调用官方 gh 验证。默认采用 manifest 的版本标签和构建源 SHA。只检查一个下载文件也可以：
+
+```sh
+gh attestation verify Electron-Lab-1.0.0-win-x64.exe \
+  --repo morinyan/electron-lab \
+  --bundle provenance.sigstore.json \
+  --signer-workflow morinyan/electron-lab/.github/workflows/package.yml \
+  --source-ref refs/tags/v1.0.0 --deny-self-hosted-runners
+```
+
+由 tag 推送触发的证明绑定 refs/tags/vX.Y.Z 和标签提交，适合正式发布。手动工作流从 main 发起时，GitHub OIDC 身份绑定 refs/heads/main 与该次工作流的 main SHA，检出旧标签不会改变这个身份。验证此类重建时，显式传 --source-ref refs/heads/main --source-digest WORKFLOW_MAIN_SHA；release-manifest.json 的 sourceRef 仍记录实际构建的标签提交。正式发布优先使用标签触发，避免把两种 source 身份混淆。
+
+这份免费签名证明产物来源和完整性。它不会赋予 Apple Developer ID、公证或 Windows Authenticode 身份，也不会消除 Gatekeeper、SmartScreen、组织策略或未签名 macOS 自动更新限制。平台安装条件和可申请的免费 Windows 签名服务见 [FREE_SIGNING.md](FREE_SIGNING.md) 与 [SIGNING.md](SIGNING.md)。
 
 ## 更新元数据不会互相覆盖
 
@@ -60,8 +89,8 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-4. 等待 Build release installers 的五份安装包和 draft 作业全部通过。
-5. 检查草稿中的平台资产、latest*.yml、release-manifest.json 和 SHA256SUMS.txt。下载并验证各平台首次安装和从旧版本升级。
+4. 等待 Build release installers 的五份安装包、聚合、sign、verify-signatures 和 draft 作业全部通过。
+5. 检查草稿中的平台资产、latest*.yml、release-manifest.json、SHA256SUMS.txt 和 provenance.sigstore.json。下载并验证数字签名、各平台首次安装和从旧版本升级。
 6. 确认后公开 Release。客户端只选择公开稳定版本，不读取草稿，不自动降级。
 
 不要手写虚假的校验值或只上传 latest.yml。先完整上传安装资产、blockmap 和校验信息，再公开版本；草稿流程可以避免用户读到不完整的更新。
@@ -109,6 +138,9 @@ node scripts/release-collect.mjs --directory release-artifacts --output release-
 
 - [GitHub Hosted Runner 镜像与标签](https://github.com/actions/runner-images#available-images)
 - [GitHub Actions 的 GITHUB_TOKEN 权限](https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication)
+- [GitHub artifact attestations 适用计划与验证](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds)
+- [固定的官方 actions/attest v4 源码](https://github.com/actions/attest/tree/1e69f48acb82d1966a394da916b4c1698aa569d6)
+- [GitHub CLI 签名证明验证参数](https://cli.github.com/manual/gh_attestation_verify)
 - [GitHub CLI 创建 Release](https://cli.github.com/manual/gh_release_create)
 - [GitHub Release 草稿与公开版本](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 - [electron-builder GitHub Publish 配置](https://www.electron.build/publish.html#githuboptions)

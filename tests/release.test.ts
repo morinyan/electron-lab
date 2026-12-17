@@ -149,7 +149,7 @@ test('PR installer jobs cannot gain publishing permissions or signing secrets', 
           if?: string;
           uses?: string;
           env?: Record<string, string>;
-          with?: Record<string, string>;
+          with?: Record<string, string | boolean | number>;
           run?: string;
         }[];
       }
@@ -165,7 +165,7 @@ test('PR installer jobs cannot gain publishing permissions or signing secrets', 
     ['draft'],
   );
   assert.equal(workflow.jobs.draft.if, "github.event_name != 'pull_request'");
-  assert.deepEqual(workflow.jobs.draft.needs, ['version', 'aggregate']);
+  assert.deepEqual(workflow.jobs.draft.needs, ['version', 'aggregate', 'verify-signatures']);
   assert.equal(workflow.jobs.aggregate.permissions?.contents, 'read');
   assert.ok(
     workflow.jobs.aggregate.steps.some((step) => step.with?.name === 'verified-release-assets'),
@@ -176,9 +176,67 @@ test('PR installer jobs cannot gain publishing permissions or signing secrets', 
         assert.equal(id, 'build');
         assert.ok(step.if?.includes("github.event_name == 'workflow_dispatch'"));
       }
-      if (Object.keys(step.env || {}).includes('GH_TOKEN')) assert.equal(id, 'draft');
+      if (Object.keys(step.env || {}).includes('GH_TOKEN'))
+        assert.ok(['sign', 'verify-signatures', 'draft'].includes(id));
     }
+  const signers = Object.entries(workflow.jobs).filter(
+    ([, job]) =>
+      job.permissions?.['id-token'] === 'write' || job.permissions?.attestations === 'write',
+  );
+  assert.deepEqual(
+    signers.map(([id]) => id),
+    ['sign'],
+  );
+  assert.deepEqual(workflow.jobs.sign.permissions, {
+    contents: 'read',
+    'id-token': 'write',
+    attestations: 'write',
+  });
+  assert.ok(workflow.jobs.sign.if?.includes("github.event_name == 'push'"));
+  assert.ok(workflow.jobs.sign.if?.includes("startsWith(github.ref, 'refs/tags/v')"));
+  assert.ok(
+    workflow.jobs.sign.if?.includes(
+      "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'",
+    ),
+  );
+  assert.ok(
+    workflow.jobs.sign.steps.some((step) => step.run?.includes('/compare/$BUILD_REF...main')),
+  );
+  assert.ok(
+    workflow.jobs.sign.steps.some(
+      (step) =>
+        step.uses === 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6' &&
+        step.with?.['subject-path'] === 'release-assets/*' &&
+        step.with?.['create-storage-record'] === false,
+    ),
+  );
+  for (const id of ['sign', 'verify-signatures', 'draft']) {
+    assert.ok(
+      !workflow.jobs[id].steps.some(
+        (step) => step.uses?.startsWith('actions/checkout@') || /\bnpm\b/.test(step.run || ''),
+      ),
+    );
+  }
+  assert.deepEqual(workflow.jobs['verify-signatures'].permissions, { contents: 'read' });
+  assert.ok(
+    workflow.jobs['verify-signatures'].steps.some(
+      (step) =>
+        step.run?.includes('for ASSET in release-assets/*') &&
+        step.run.includes('--signer-workflow') &&
+        step.run.includes('--source-ref') &&
+        step.run.includes('--source-digest') &&
+        step.run.includes('--deny-self-hosted-runners'),
+    ),
+  );
+  assert.ok(workflow.jobs.draft.steps.some((step) => step.with?.name === 'release-provenance'));
   assert.ok(workflow.jobs.version.steps.some((step) => step.run?.includes('--source-only')));
+  assert.ok(
+    workflow.jobs.version.steps.some(
+      (step) =>
+        step.if === "github.event_name != 'pull_request'" &&
+        step.run?.includes('git merge-base --is-ancestor HEAD origin/main'),
+    ),
+  );
   assert.ok(
     workflow.jobs.build.steps.some((step) => step.with?.ref === '${{ needs.version.outputs.ref }}'),
   );
@@ -268,8 +326,16 @@ test('release aggregation preserves both macOS architectures and Linux arm64 cha
       });
     }
     const output = path.join(root, 'assets');
-    const manifest = await collectRelease({ root, directory: incoming, output, targets });
+    const sourceRef = 'a'.repeat(40);
+    const manifest = await collectRelease({
+      root,
+      directory: incoming,
+      output,
+      targets,
+      sourceRef,
+    });
     assert.equal(manifest.targets.length, 5);
+    assert.equal(manifest.sourceRef, sourceRef);
     const mac = load(await readFile(path.join(output, 'latest-mac.yml'), 'utf8')) as {
       files: { url: string }[];
       path: string;

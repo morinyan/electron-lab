@@ -10,10 +10,12 @@
 - 默认从公开 GitHub Releases 检查稳定更新，自定义 feed 保留为教学选项。
 - GitHub Actions 多平台构建、校验汇总与 Release 草稿流程。
 - 免证书安装、系统安全提示与各平台更新条件的官方资料说明。
+- GitHub OIDC / Sigstore 免费发行签名、逐资产验签和公开 provenance bundle。
 
 ### 修复
 
 - Windows CI 中硬编码 /tmp 导致的文件路径断言失败。
+- 界面版本统一读取 package.json，确保跨版本升级后的显示与安装包一致。
 
 ## 1.0.0 — 初始源码版本
 

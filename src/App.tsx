@@ -42,6 +42,7 @@ import { Files, NoteEditor, Notes, Tasks } from './pages/Workspace';
 import { System, Windows } from './pages/Native';
 import { Diagnostics, Events, SettingsPage, Updates } from './pages/Engineering';
 import type { Page, PageProps } from './types';
+import { APP_VERSION } from './version';
 interface NavItem {
   id: Page;
   title: string;
@@ -239,7 +240,7 @@ function DesktopApp() {
             官方文档
             <ArrowRight size={12} />
           </button>
-          <span>v1.0.0</span>
+          <span>v{APP_VERSION}</span>
         </div>
       </div>
       <aside className="sidebar">

@@ -6,9 +6,11 @@ export function collectRelease(options: {
   directory: string;
   output: string;
   targets?: { platform: string; arch: string }[];
+  sourceRef?: string;
 }): Promise<{
   schemaVersion: 1;
   version: string;
   repository: RepositoryIdentity;
+  sourceRef?: string;
   targets: { platform: string; arch: string; signingMode: string; files: string[] }[];
 }>;

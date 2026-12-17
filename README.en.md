@@ -80,6 +80,8 @@ Read the [architecture guide](docs/ARCHITECTURE.md) for the full UI → preload 
 
 The default provider is the public morinyan/electron-lab GitHub Releases repository. No login or embedded token is required in the client. A non-empty custom feed in Settings selects the generic provider; clearing it restores GitHub.
 
+Official releases also include free GitHub OIDC / Sigstore provenance signatures for installers, update metadata, and checksum assets. Download provenance.sigstore.json and verify it with gh attestation verify, restricting the repository, workflow, source tag, and digest. This authenticates the build source and does not replace operating-system signing certificates. See [FREE_SIGNING](docs/FREE_SIGNING.md).
+
 Only public stable releases are selected. Missing releases, assets, and metadata are reported rather than treated as successful updates. Automatic startup checking is opt-in; download and installation require separate confirmation.
 
 The release workflow builds macOS arm64 / x64, Windows x64, and Linux x64 / arm64 on matching hosted runners. It validates artifacts, hashes, versions, and update metadata, uploads read-only preview installers for PRs, and creates a **draft** GitHub Release only for tag/manual release runs. A maintainer reviews and publishes it. Pull requests do not receive publishing or signing secrets.

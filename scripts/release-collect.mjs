@@ -47,7 +47,10 @@ export async function collectRelease({
   directory,
   output,
   targets = RELEASE_TARGETS,
+  sourceRef,
 } = {}) {
+  if (sourceRef !== undefined && !/^[a-f0-9]{40}$/.test(sourceRef))
+    throw new Error('Release source ref must be a full commit SHA.');
   const project = await readProject(root),
     destination = path.resolve(output);
   if (
@@ -168,6 +171,7 @@ export async function collectRelease({
     schemaVersion: 1,
     version: project.version,
     repository: project.repository,
+    ...(sourceRef ? { sourceRef } : {}),
     targets: manifests.map((item) => ({
       platform: item.manifest.platform,
       arch: item.manifest.arch,
@@ -201,6 +205,7 @@ export async function collectRelease({
     '',
     '## Signing and updates',
     '',
+    '- Stable GitHub releases include a free GitHub OIDC / Sigstore build-provenance signature for every public asset. Download provenance.sigstore.json and verify the repository, package.yml workflow, source tag and file digest with gh attestation verify. This does not replace operating-system code-signing certificates.',
     manifest.targets.some(
       (target) => target.platform === 'mac' && target.signingMode === 'mac-signed',
     )
@@ -208,7 +213,7 @@ export async function collectRelease({
       : '- macOS builds use an ad hoc signature without Apple notarization: Gatekeeper may require explicit approval. They check GitHub Releases and use manual replacement; they do not silently install unsigned updates.',
     '- Windows builds use a per-user NSIS installer without a signing certificate. SmartScreen or organization policy may block them.',
     '- Linux AppImage supports in-app updates; deb packages use manual/package-manager upgrades.',
-    '- Read docs/SIGNING.md before installing. Verify SHA256SUMS.txt and keep a backup of your notes.',
+    '- Read docs/FREE_SIGNING.md and docs/SIGNING.md before installing. Verify provenance.sigstore.json and SHA256SUMS.txt and keep a backup of your notes.',
     '',
     'This draft contains all requested platform/architecture artifacts and update metadata. Publish it only after reviewing the assets and release notes.',
   ];
@@ -235,6 +240,7 @@ async function main() {
   const result = await collectRelease({
     directory: value('--directory') || 'release-artifacts',
     output: value('--output') || 'release-assets',
+    sourceRef: value('--source-ref'),
   });
   console.log(JSON.stringify(result));
 }

@@ -30,7 +30,10 @@ async function verifyMacSigning(directory) {
   await execute('xcrun', ['stapler', 'validate', application]);
 }
 
-export async function validateMetadata(text, { version, platform, arch, directory }) {
+export async function validateMetadata(
+  text,
+  { version, platform, arch, arches = [arch], directory },
+) {
   if (Buffer.byteLength(text) > 128 * 1024)
     throw new Error('Update metadata exceeds the release limit.');
   const info = load(text, { schema: JSON_SCHEMA });
@@ -42,7 +45,9 @@ export async function validateMetadata(text, { version, platform, arch, director
     info.files.length > 10
   )
     throw new Error('Update metadata version/files are invalid.');
-  const expected = installerNames(version, platform, arch);
+  const expected = arches.flatMap((architecture) =>
+    installerNames(version, platform, architecture),
+  );
   const seen = new Set();
   for (const file of info.files) {
     if (
@@ -65,14 +70,17 @@ export async function validateMetadata(text, { version, platform, arch, director
     if (file.sha512 !== actual)
       throw new Error('Installer SHA512 does not match metadata: ' + file.url);
   }
-  const preferred =
-    platform === 'mac'
-      ? expected.find((name) => name.endsWith('.zip'))
-      : platform === 'win'
-        ? expected[0]
-        : expected.find((name) => name.endsWith('.AppImage'));
-  if (!seen.has(preferred))
-    throw new Error('Metadata is missing the installable update artifact: ' + preferred);
+  for (const architecture of arches) {
+    const candidates = installerNames(version, platform, architecture);
+    const preferred =
+      platform === 'mac'
+        ? candidates.find((name) => name.endsWith('.zip'))
+        : platform === 'win'
+          ? candidates[0]
+          : candidates.find((name) => name.endsWith('.AppImage'));
+    if (!seen.has(preferred))
+      throw new Error('Metadata is missing the installable update artifact: ' + preferred);
+  }
   if (info.path !== undefined && !seen.has(info.path))
     throw new Error('Legacy metadata path points outside validated files.');
   if (

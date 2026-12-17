@@ -48,6 +48,7 @@ import {
 } from '../components/ui';
 import type { LabEvent, Settings } from '../../shared/contracts';
 import type { PageProps } from '../types';
+import { APP_VERSION } from '../version';
 interface UpdateState {
   mode: 'real' | 'simulation' | 'unconfigured';
   status: string;
@@ -80,7 +81,7 @@ export function Updates({ run, navigate }: PageProps) {
   const [state, setState] = useState<UpdateState>({
     mode: 'real',
     status: 'idle',
-    currentVersion: '1.0.0',
+    currentVersion: APP_VERSION,
     message: '默认从公开 GitHub Releases 检查稳定版本。',
     source: 'github',
     installMode: 'unavailable',
@@ -941,7 +942,7 @@ export function SettingsPage({ workspace, save, run }: PageProps) {
             <img src="./logo.svg" alt="Electron Lab" />
             <h2>Electron Lab</h2>
             <span>你的桌面应用开发实验室</span>
-            <Tag tone="mint">v1.0.0</Tag>
+            <Tag tone="mint">v{APP_VERSION}</Tag>
             <div className="about-runtime">
               <span>
                 Electron<strong>{bridge.versions.electron || '45.8.1'}</strong>

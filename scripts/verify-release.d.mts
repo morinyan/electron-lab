@@ -17,7 +17,13 @@ export interface ReleaseManifest {
 }
 export function validateMetadata(
   text: string,
-  options: { version: string; platform: string; arch: string; directory: string },
+  options: {
+    version: string;
+    platform: string;
+    arch: string;
+    arches?: string[];
+    directory: string;
+  },
 ): Promise<UpdateMetadata>;
 export function verifyRelease(options: {
   root?: string;
