@@ -4591,3 +4591,40 @@ kbd {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.update-source-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 16px 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+.update-source-summary > span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.release-notes {
+  text-align: left;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.release-notes summary {
+  cursor: pointer;
+}
+.release-notes pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 10px;
+  line-height: 1.9;
+  max-height: 260px;
+  overflow: auto;
+}
+.update-actions {
+  flex-wrap: wrap;
+}

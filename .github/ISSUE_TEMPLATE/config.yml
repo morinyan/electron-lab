@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题 / Security issue
+    url: https://github.com/morinyan/electron-lab/blob/main/SECURITY.md
+    about: 请遵循安全政策，不在公开 Issue 中提交漏洞利用或敏感资料。
+  - name: 学习指南 / Learning guide
+    url: https://github.com/morinyan/electron-lab#readme
+    about: 先查看学习路线、运行说明和平台条件。

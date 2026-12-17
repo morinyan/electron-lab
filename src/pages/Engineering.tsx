@@ -11,6 +11,8 @@ import {
   Code2,
   Download,
   FileText,
+  GitBranch,
+  ExternalLink,
   FolderOpen,
   HardDrive,
   Info,
@@ -46,6 +48,7 @@ import {
 } from '../components/ui';
 import type { LabEvent, Settings } from '../../shared/contracts';
 import type { PageProps } from '../types';
+import { APP_VERSION } from '../version';
 interface UpdateState {
   mode: 'real' | 'simulation' | 'unconfigured';
   status: string;
@@ -55,6 +58,14 @@ interface UpdateState {
   progress?: { percent: number };
   checkedAt?: string;
   feed?: string;
+  source: 'github' | 'custom';
+  installMode: 'automatic' | 'manual' | 'unavailable';
+  channel: 'stable';
+  releaseUrl?: string;
+  releaseNotes?: string;
+  errorCode?: string;
+  canDownload: boolean;
+  canInstall: boolean;
 }
 const updateLabels: Record<string, string> = {
   idle: '等待检查',
@@ -68,10 +79,15 @@ const updateLabels: Record<string, string> = {
 };
 export function Updates({ run, navigate }: PageProps) {
   const [state, setState] = useState<UpdateState>({
-    mode: 'unconfigured',
+    mode: 'real',
     status: 'idle',
-    currentVersion: '1.0.0',
-    message: '先体验教学更新流程，再连接真实的签名安装包与更新服务。',
+    currentVersion: APP_VERSION,
+    message: '默认从公开 GitHub Releases 检查稳定版本。',
+    source: 'github',
+    installMode: 'unavailable',
+    channel: 'stable',
+    canDownload: false,
+    canInstall: false,
   });
   useEffect(() => {
     bridge.invoke<UpdateState>('update.status').then((result) => {
@@ -120,7 +136,7 @@ export function Updates({ run, navigate }: PageProps) {
         </div>
         <div className="update-version">
           <span>STABLE CHANNEL</span>
-          <strong>1.0.0</strong>
+          <strong>{state.currentVersion}</strong>
           <Tag>
             {bridge.platform === 'darwin'
               ? 'macOS'
@@ -141,7 +157,9 @@ export function Updates({ run, navigate }: PageProps) {
               {state.mode === 'simulation'
                 ? '教学模拟 · 无真实下载'
                 : state.mode === 'real'
-                  ? '真实更新'
+                  ? state.source === 'github'
+                    ? 'GitHub Releases · 稳定通道'
+                    : '自定义更新源'
                   : '更新源未配置'}
             </Tag>
           </div>
@@ -157,6 +175,19 @@ export function Updates({ run, navigate }: PageProps) {
           <h3>{updateLabels[state.status] || state.status}</h3>
           <p>{state.message}</p>
           {state.version && <Tag tone="mint">目标版本 v{state.version}</Tag>}
+          <div className="update-source-summary">
+            <GitBranch size={14} />
+            <span>
+              {state.source === 'github' ? '公开 GitHub 仓库 · 无客户端令牌' : state.feed}
+            </span>
+            <Tag tone={state.installMode === 'automatic' ? 'mint' : ''}>
+              {state.installMode === 'automatic'
+                ? '支持确认后自动安装'
+                : state.installMode === 'manual'
+                  ? '手动更新'
+                  : '开发学习模式'}
+            </Tag>
+          </div>
           {state.progress && (
             <div className="download-progress">
               <div>
@@ -180,7 +211,7 @@ export function Updates({ run, navigate }: PageProps) {
               检查真实更新
             </Button>
             <Button
-              disabled={state.status !== 'available'}
+              disabled={!state.canDownload}
               onClick={() => {
                 void execute('update.download');
               }}
@@ -189,18 +220,34 @@ export function Updates({ run, navigate }: PageProps) {
               下载
             </Button>
             <Button
-              disabled={state.status !== 'downloaded' || state.mode === 'simulation'}
+              disabled={!state.canInstall}
               onClick={() => {
                 void execute('update.install');
               }}
             >
               安装并重启
             </Button>
+            {state.releaseUrl && (
+              <Button
+                onClick={() => {
+                  void run('update.openRelease');
+                }}
+              >
+                <ExternalLink size={14} />
+                {state.installMode === 'manual' ? '到 Release 下载更新' : '查看 GitHub Release'}
+              </Button>
+            )}
           </div>
           {state.checkedAt && (
             <span className="last-checked">
               上次检查 {new Date(state.checkedAt).toLocaleTimeString('zh-CN')}
             </span>
+          )}
+          {state.releaseNotes && (
+            <details className="release-notes">
+              <summary>发行说明</summary>
+              <pre>{state.releaseNotes}</pre>
+            </details>
           )}
           <div className="update-stage-flow">
             {['检查', '发现', '下载', '校验', '安装'].map((title, i) => (
@@ -250,7 +297,10 @@ export function Updates({ run, navigate }: PageProps) {
           </div>
           <div className="production-note">
             <ShieldCheck size={16} />
-            <p>真实更新使用 electron-updater、平台元数据与签名包。下载与安装分别经过用户确认。</p>
+            <p>
+              Windows NSIS 和实际 AppImage 使用 electron-updater。macOS
+              临时签名包提供手动更新，正式签名发布才启用自动安装。下载与安装分别确认。
+            </p>
           </div>
         </section>
       </div>
@@ -290,8 +340,9 @@ export function Updates({ run, navigate }: PageProps) {
       <div className="library-note">
         <ShieldCheck size={18} />
         <p>
-          开发包可以学习打包流程。正式分发还需要配置代码签名、公证、平台图标和可信的 HTTPS
-          更新源；完整操作见项目的 README 与 docs/RELEASE.md。
+          GitHub Actions 可以生成免发行证书的安装包与 Release 草稿。系统可能提示未知发布者； macOS
+          自动安装需要正式签名条件。完整发行与安装说明见 README、docs/GITHUB_RELEASES.md 和
+          docs/SIGNING.md。
         </p>
       </div>
     </div>
@@ -841,7 +892,7 @@ export function SettingsPage({ workspace, save, run }: PageProps) {
             <div className="setting-row">
               <div>
                 <h3>启动时检查更新</h3>
-                <p>已打包且配置更新源时检查；下载和安装仍需确认。</p>
+                <p>安装版启动时检查 GitHub Releases 或自定义源；下载和安装分别确认。</p>
               </div>
               <Switch
                 label="启动时检查更新"
@@ -853,13 +904,16 @@ export function SettingsPage({ workspace, save, run }: PageProps) {
             </div>
             <div className="setting-row vertical">
               <div>
-                <h3>更新服务地址</h3>
-                <p>HTTPS 更新源；教学测试可用 http://127.0.0.1:8848/。</p>
+                <h3>可选的自定义更新地址</h3>
+                <p>
+                  留空默认使用公开 GitHub Releases。自定义源使用 HTTPS；教学测试可用
+                  http://127.0.0.1:8848/。
+                </p>
               </div>
               <div className="input-action">
                 <input
                   aria-label="更新源地址"
-                  placeholder="https://updates.your-domain.com/electron-lab/"
+                  placeholder="留空使用 GitHub Releases"
                   value={feed}
                   onChange={(e) => setFeed(e.target.value)}
                 />
@@ -871,6 +925,14 @@ export function SettingsPage({ workspace, save, run }: PageProps) {
                 >
                   保存地址
                 </Button>
+                <Button
+                  onClick={() => {
+                    setFeed('');
+                    void update({ updateFeed: '' });
+                  }}
+                >
+                  恢复 GitHub 默认源
+                </Button>
               </div>
             </div>
           </section>
@@ -880,7 +942,7 @@ export function SettingsPage({ workspace, save, run }: PageProps) {
             <img src="./logo.svg" alt="Electron Lab" />
             <h2>Electron Lab</h2>
             <span>你的桌面应用开发实验室</span>
-            <Tag tone="mint">v1.0.0</Tag>
+            <Tag tone="mint">v{APP_VERSION}</Tag>
             <div className="about-runtime">
               <span>
                 Electron<strong>{bridge.versions.electron || '45.8.1'}</strong>

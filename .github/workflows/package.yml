@@ -1,32 +1,304 @@
-name: Create teaching installers
+name: Build release installers
 on:
+  pull_request:
+    paths:
+      - .github/workflows/package.yml
+      - package.json
+      - package-lock.json
+      - electron-builder*.yml
+      - scripts/release*
+      - scripts/prepare-release*
+      - scripts/verify-release*
+      - scripts/generate-icons.mjs
+      - electron/**
+      - src/**
+      - shared/**
+      - build/**
+      - tests/release.test.ts
+      - tests/release-assets.test.ts
+      - electron.vite.config.ts
+      - index.html
+  push:
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing stable tag, exactly matching package.json (for example v1.0.0)'
+        required: true
+        type: string
+      signing_mode:
+        description: 'Default requires no developer account. mac-signed needs Developer ID and notarization secrets.'
+        type: choice
+        options: [unsigned, mac-signed]
+        default: unsigned
 permissions:
   contents: read
+concurrency:
+  group: installers-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref_name) || inputs.tag }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  package:
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      ref: ${{ steps.version.outputs.ref }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || (github.event_name == 'push' && github.ref) || format('refs/tags/{0}', inputs.tag) }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require trusted release source before building or using optional secrets
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then
+            test "$GITHUB_REF" = 'refs/heads/main' || { echo 'Start manual release workflows from main.'; exit 1; }
+          fi
+          git merge-base --is-ancestor HEAD origin/main || { echo 'Release tags must point to a commit already merged into main.'; exit 1; }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Validate source version or exact stable tag
+        id: version
+        shell: bash
+        run: |
+          BUILD_REF="$(git rev-parse HEAD)"
+          if [ "$EVENT_NAME" = 'pull_request' ]; then
+            node scripts/prepare-release.mjs --source-only --source-ref "$BUILD_REF" --github-output
+          else
+            node scripts/prepare-release.mjs --tag "$RELEASE_TAG" --source-ref "$BUILD_REF" --validate-only --github-output
+          fi
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+  build:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        include:
+          - os: macos-15
+            platform: mac
+            arch: arm64
+          - os: macos-15-intel
+            platform: mac
+            arch: x64
+          - os: windows-2025
+            platform: win
+            arch: x64
+          - os: ubuntu-24.04
+            platform: linux
+            arch: x64
+          - os: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.version.outputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+          cache: npm
       - run: npm ci
-      - run: npm run electron:install
       - run: npm run check
-      - run: npm run dist
-      - uses: actions/upload-artifact@v4
+      - run: npm run electron:install
+      - run: npm run build
+      - run: npm run icons
+      - name: Build without publishing
+        if: github.event_name != 'workflow_dispatch' || inputs.signing_mode != 'mac-signed' || matrix.platform != 'mac'
+        run: node scripts/release.mjs "$RELEASE_PLATFORM" "$RELEASE_ARCH"
+        shell: bash
+        env:
+          RELEASE_PLATFORM: ${{ matrix.platform }}
+          RELEASE_ARCH: ${{ matrix.arch }}
+          ELECTRON_LAB_RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          ELECTRON_LAB_SIGNING_MODE: unsigned
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Build optional signed and notarized macOS variant
+        if: github.event_name == 'workflow_dispatch' && inputs.signing_mode == 'mac-signed' && matrix.platform == 'mac'
+        run: node scripts/release.mjs "$RELEASE_PLATFORM" "$RELEASE_ARCH"
+        shell: bash
+        env:
+          RELEASE_PLATFORM: ${{ matrix.platform }}
+          RELEASE_ARCH: ${{ matrix.arch }}
+          ELECTRON_LAB_RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          ELECTRON_LAB_SIGNING_MODE: mac-signed
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Verify installer hashes and stage public artifacts
+        run: node scripts/verify-release.mjs --platform "$RELEASE_PLATFORM" --arch "$RELEASE_ARCH" --stage release-stage --signing-mode "$SIGNING_MODE"
+        shell: bash
+        env:
+          RELEASE_PLATFORM: ${{ matrix.platform }}
+          RELEASE_ARCH: ${{ matrix.arch }}
+          SIGNING_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.signing_mode || 'unsigned' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: electron-lab-${{ runner.os }}-installers
-          path: |
-            release/*.dmg
-            release/*.zip
-            release/*.exe
-            release/*.AppImage
-            release/*.deb
-            release/*.blockmap
+          name: release-${{ matrix.platform }}-${{ matrix.arch }}
+          path: release-stage/
+          if-no-files-found: error
           retention-days: 14
+  aggregate:
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.version.outputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: release-*
+          path: release-artifacts
+          merge-multiple: false
+      - name: Verify every target and merge update metadata
+        run: node scripts/release-collect.mjs --directory release-artifacts --output release-assets --source-ref "$BUILD_REF"
+        env:
+          BUILD_REF: ${{ needs.version.outputs.ref }}
+      - name: Recheck the final public asset set
+        run: node scripts/verify-release-assets.mjs --directory release-assets --repo "$RELEASE_REPOSITORY"
+        env:
+          RELEASE_REPOSITORY: ${{ github.repository }}
+      - name: Keep verified installers for PR review or release preparation
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verified-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
+  sign:
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: [version, aggregate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Require a public repository and a release commit on main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          BUILD_REF: ${{ needs.version.outputs.ref }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$BUILD_REF" =~ ^[a-f0-9]{40}$ ]]
+          test "$(gh api "repos/$GH_REPO" --jq '.private')" = 'false'
+          test "$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq '.sha')" = "$BUILD_REF"
+          STATUS="$(gh api "repos/$GH_REPO/compare/$BUILD_REF...main" --jq '.status')"
+          case "$STATUS" in
+            ahead|identical) ;;
+            *) echo 'Release tags must point to a commit already merged into main.'; exit 1 ;;
+          esac
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-release-assets
+          path: release-assets
+      - name: Verify hashes before signing
+        working-directory: release-assets
+        run: sha256sum --check --strict SHA256SUMS.txt
+      - name: Sign every final public asset with GitHub OIDC and Sigstore
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: release-assets/*
+          create-storage-record: false
+      - name: Keep the public Sigstore bundle
+        shell: bash
+        env:
+          BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          test -s "$BUNDLE_PATH"
+          mkdir release-provenance
+          cp "$BUNDLE_PATH" release-provenance/provenance.sigstore.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-provenance
+          path: release-provenance/
+          if-no-files-found: error
+          retention-days: 14
+  verify-signatures:
+    needs: [sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-release-assets
+          path: release-assets
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-provenance
+          path: release-provenance
+      - name: Verify the signed digest and workflow identity of every asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test -s release-provenance/provenance.sigstore.json
+          for ASSET in release-assets/*; do
+            test -f "$ASSET"
+            gh attestation verify "$ASSET" \
+              --bundle release-provenance/provenance.sigstore.json \
+              --repo "$GH_REPO" \
+              --signer-workflow "$GH_REPO/.github/workflows/package.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
+              --deny-self-hosted-runners
+          done
+  draft:
+    if: github.event_name != 'pull_request'
+    needs: [version, aggregate, verify-signatures]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-release-assets
+          path: release-assets
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-provenance
+          path: release-assets
+      - name: Create or refresh draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          test -s release-assets/provenance.sigstore.json
+          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' > draft-state.txt 2>/dev/null; then
+            test "$(cat draft-state.txt)" = "true" || { echo 'Refusing to replace assets in an already published release.'; exit 1; }
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "Electron Lab $RELEASE_TAG" --notes-file release-assets/RELEASE_NOTES.md
+          fi
+          gh release edit "$RELEASE_TAG" --notes-file release-assets/RELEASE_NOTES.md
+          gh release upload "$RELEASE_TAG" release-assets/* --clobber

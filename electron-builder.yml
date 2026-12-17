@@ -1,5 +1,6 @@
 appId: dev.electron.lab
 productName: Electron Lab
+artifactName: Electron-Lab-${version}-${os}-${arch}.${ext}
 asar: true
 electronFuses:
   resetAdHocDarwinSignature: true
@@ -16,34 +17,51 @@ files:
   - dist/**/*
   - dist-electron/**/*
   - package.json
+  - LICENSE
   - '!**/*.map'
 extraResources:
   - from: docs
     to: docs
+  - from: build/release-policy.json
+    to: release-policy.json
+  - from: LICENSE
+    to: LICENSE
 protocols:
   - name: Electron Lab Lesson
     schemes: [electron-lab]
+publish:
+  provider: github
+  owner: morinyan
+  repo: electron-lab
+  private: false
+  releaseType: draft
+  channel: latest
 mac:
   identity: null
   icon: build/icon.icns
   category: public.app-category.education
   target: [dmg, zip]
   hardenedRuntime: true
+  notarize: false
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     NSCameraUsageDescription: 用于 Electron Lab 摄像头权限教学实验
     NSMicrophoneUsageDescription: 用于 Electron Lab 麦克风权限教学实验
-    NSAppleEventsUsageDescription: 用于用户主动触发的桌面集成教学
 win:
   icon: build/icon.ico
   target: [nsis]
+  signExecutable: false
+  requestedExecutionLevel: asInvoker
 nsis:
   oneClick: false
+  perMachine: false
+  allowElevation: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
 linux:
   icon: build/icon.png
+  maintainer: morinyan <26685882+morinyan@users.noreply.github.com>
   target: [AppImage, deb]
   category: Education

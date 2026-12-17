@@ -1,32 +1,58 @@
-import { spawn } from 'node:child_process';
-const raw = process.env.ELECTRON_LAB_UPDATE_URL;
-let url;
-try {
-  url = new URL(raw || '');
-} catch {
-  throw new Error('正式构建请先设置 ELECTRON_LAB_UPDATE_URL 为真实 HTTPS 更新服务地址。');
-}
-if (
-  url.protocol !== 'https:' ||
-  url.username ||
-  url.password ||
-  /(^|[.])example[.]com$/.test(url.hostname)
-)
-  throw new Error('更新源需要不含凭据的真实 HTTPS 地址。');
+import { build, Platform, Arch } from 'electron-builder';
+import { prepareRelease } from './prepare-release.mjs';
+import { targetPolicy, linuxArtifactOptions } from './release-policy.mjs';
 const platform =
   process.argv[2] ||
   (process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'win' : 'linux');
-if (!['mac', 'win', 'linux'].includes(platform))
-  throw new Error('发布平台参数必须是 mac、win 或 linux。');
-const child = spawn(
-  'electron-builder',
-  ['--config', 'electron-builder.release.yml', '--' + platform, '--publish', 'never'],
-  { env: process.env, stdio: 'inherit', shell: process.platform === 'win32' },
+const arch = process.argv[3] || process.arch;
+targetPolicy(platform, arch);
+const signingMode = process.env.ELECTRON_LAB_SIGNING_MODE || 'unsigned';
+const project = await prepareRelease({
+  tag: process.env.ELECTRON_LAB_RELEASE_TAG,
+  platform,
+  signingMode,
+});
+// Let electron-builder load the base YAML exactly once. Passing it again as
+// overrides duplicates object entries in extraResources and races Windows copies.
+const config = {
+  publish: {
+    provider: 'github',
+    ...project.repository,
+    private: false,
+    releaseType: 'draft',
+    channel: 'latest',
+  },
+};
+if (platform === 'linux') {
+  const artifacts = linuxArtifactOptions(project.version, arch);
+  config.appImage = artifacts.appImage;
+  config.deb = artifacts.deb;
+}
+if (platform === 'mac' && project.marker.macSigned) {
+  config.mac = {
+    // Explicit empty string overrides teaching identity:null and lets builder
+    // discover only the imported Developer ID identity in distribution mode.
+    identity: process.env.CSC_NAME || '',
+    type: 'distribution',
+    forceCodeSigning: true,
+    notarize: true,
+  };
+  config.electronFuses = { resetAdHocDarwinSignature: false };
+}
+const platformObject =
+  platform === 'mac' ? Platform.MAC : platform === 'win' ? Platform.WINDOWS : Platform.LINUX;
+const targetNames =
+  platform === 'mac' ? ['dmg', 'zip'] : platform === 'win' ? ['nsis'] : ['AppImage', 'deb'];
+const targets = platformObject.createTarget(targetNames, arch === 'arm64' ? Arch.arm64 : Arch.x64);
+await build({ targets, config, publish: 'never' });
+console.log(
+  'Built ' +
+    platform +
+    '/' +
+    arch +
+    ' for ' +
+    project.repository.owner +
+    '/' +
+    project.repository.repo +
+    '; no release was uploaded.',
 );
-child.on('error', (error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
-child.on('exit', (code) => {
-  process.exitCode = code ?? 1;
-});

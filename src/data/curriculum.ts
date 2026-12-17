@@ -2030,19 +2030,20 @@ console.log(crashReporter.getLastCrashReport());
     category: 'distribution',
     level: '高级',
     apis: ['autoUpdater', 'electron-updater'],
-    description: '比较状态机演示与真实签名更新，处理检查、下载、安装和错误。',
+    description: '从 GitHub Releases 检查稳定版本，区分平台安装条件、真实下载与教学模拟。',
     principle:
-      '更新依赖已打包应用、平台安装格式、签名与可信 feed。自动检查、自动下载和自动安装是三项不同策略；本应用安装前确认。',
+      'GitHub Releases 托管安装包和平台元数据。Windows NSIS 与实际 AppImage 使用更新器下载、校验与确认安装；macOS 临时签名包通过 Release 手动更新，正式签名版本才使用自动安装。自动检查、下载和安装是三项不同策略。',
     steps: [
       '查看当前真实更新配置。',
       '运行明确标注的教学状态机。',
-      '配置本地 feed，在签名安装版里测试真实更新链。',
+      '在已安装的 Release 版本检查新版本，观察当前平台是自动安装还是手动下载。',
     ],
     pitfalls: [
       '开发模式模拟下载不证明真实更新成功。',
       'macOS 签名和 Windows 安装身份必须与旧版匹配。',
     ],
-    challenge: '发布 0.1.0 到 0.1.1 的签名升级，测试离线、校验失败和中断恢复。',
+    challenge:
+      '用 GitHub Actions 发布两个稳定版本，验证 NSIS / AppImage 升级与 macOS 手动替换，测试离线、取消和校验失败。',
     code: `import { autoUpdater } from 'electron-updater';
 import { app, dialog } from 'electron';
 autoUpdater.autoDownload = false;
@@ -2056,19 +2057,21 @@ autoUpdater.on('update-downloaded', async () => {
   if (result.response === 1) autoUpdater.quitAndInstall();
 });
 if (app.isPackaged) {
-  autoUpdater.setFeedURL({ provider: 'generic', url: 'https://updates.example.com/stable' });
+  autoUpdater.setFeedURL({ provider: 'github', owner: 'morinyan', repo: 'electron-lab', private: false });
   await autoUpdater.checkForUpdates();
 }`,
     source: guide('updates'),
     actions: [
       action('查看更新状态', 'update.status'),
       action('真实检查更新', 'update.check'),
+      action('打开 GitHub Release', 'update.openRelease'),
       action('教学：有新版本', 'update.simulate', { scenario: 'available' }),
       action('教学：网络失败', 'update.simulate', { scenario: 'error' }),
       action('教学：已是最新', 'update.simulate', { scenario: 'latest' }),
     ],
     coverage: 'conditional',
-    production: '示例域名必须替换为你自己的可信更新服务；模拟不会触发安装。',
+    production:
+      '只有已公开的稳定 Release 可被读取；草稿、未上传的平台文件和缺失的元数据不会成为成功更新。macOS 临时签名包使用手动替换。',
   }),
   lesson({
     id: 'packaging',
@@ -2114,7 +2117,7 @@ module.exports = {
     category: 'distribution',
     level: '高级',
     apis: ['code signing', 'notarization', 'entitlements'],
-    description: '为正式发布准备身份、系统信任与用途说明。',
+    description: '区分免证书教学包、正式签名、公证与操作系统的安装信任。',
     principle:
       '签名确认发布者与完整性，公证是 Apple 扫描结果。macOS hardened runtime、entitlements 和 Info.plist 用途说明需要与实际功能匹配。',
     steps: [
@@ -2145,7 +2148,8 @@ module.exports = {
     source: guide('code-signing'),
     actions: [],
     coverage: 'engineering',
-    production: '需要你自己的开发者身份与证书，本项目不提供或伪造签名。',
+    production:
+      '默认免发行证书构建仍可能被系统警告或阻止。正式 Developer ID / Windows 签名需要自己的身份与证书；详见 docs/SIGNING.md。',
   }),
   lesson({
     id: 'release-ci',
@@ -2153,9 +2157,9 @@ module.exports = {
     category: 'distribution',
     level: '高级',
     apis: ['release channels', 'CI', 'update metadata'],
-    description: '让构建、验证、签名和发布组成可重复的交付流程。',
+    description: '使用 GitHub Actions 在五种平台架构构建、校验和汇总，再创建 Release 草稿。',
     principle:
-      '每个平台分别编译与签名。先上传版本文件，再发布 feed；stable/beta 按客户端配置隔离，服务端兼容旧客户端。',
+      '对应平台的 runner 分别生成安装包与元数据；所有目标通过后再合并校验并创建 Release 草稿。只有维护者公开稳定版本后客户端才能发现，PR 不接触发布凭据。',
     steps: [
       '阅读项目的构建与测试脚本。',
       '为三种操作系统建立 CI matrix。',

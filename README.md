@@ -1,133 +1,167 @@
-# Electron Lab · 桌面开发实验课堂
+<div align="center">
+  <img src="public/logo.svg" width="80" alt="Electron Lab logo" />
+  <h1>Electron Lab</h1>
+  <p>把网页能力带到桌面。一个可以动手实验、阅读源码、构建和发布的 Electron 教学客户端。</p>
+  <p>
+    <a href="https://github.com/morinyan/electron-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/morinyan/electron-lab/actions/workflows/ci.yml/badge.svg" /></a>
+    <a href="https://github.com/morinyan/electron-lab/releases"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/morinyan/electron-lab" /></a>
+    <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green.svg" /></a>
+    <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-47848f.svg" />
+  </p>
+  <p>简体中文 · <a href="README.en.md">English</a></p>
+  <p><a href="#快速开始">快速开始</a> · <a href="docs/CAPABILITIES.md">能力地图</a> · <a href="docs/GITHUB_RELEASES.md">发行与更新</a> · <a href="docs/SIGNING.md">免证书安装说明</a> · <a href="CONTRIBUTING.md">参与贡献</a></p>
+</div>
 
-这是一个可运行的 Electron 教学客户端。它把常用桌面能力、现代 Electron API 和发布工程放进同一份项目：每个课程都有原理、操作步骤、代码、易错点、挑战和官方文档。除了实验，应用还提供本地学习笔记、任务、课程进度、收藏、系统设置和诊断工具。
+![Electron Lab 学习工作台](docs/assets/overview.png)
 
-项目包含 **70 个课程、10 个能力类别和 4 条学习路线**。核心功能调用真实 Electron/系统 API；需要特定操作系统、签名、设备或服务端的部分会明确显示条件。能力地图覆盖主要 Electron API 模块与完整桌面开发链；它不是“每个方法、每种平台组合全部实现”的声明。[能力矩阵](docs/CAPABILITIES.md) 区分互动演示、条件能力、工程操作与扩展源码。
+## 为什么做这个项目
 
-## 启动
+从前端页面到桌面应用，需要理解的不只是 BrowserWindow。还包括进程边界、系统集成、本地数据、权限、资源清理、错误恢复、安装包和更新链。
 
-需要 Node.js 24 或更高版本和 npm。项目固定使用 Electron 45.8.1、React 19、TypeScript 7、Vite 8 / electron-vite 6；具体补丁版本以 package-lock.json 为准。
+Electron Lab 将这些能力放进同一个真实客户端：**70 项课程、10 类能力、4 条推荐路线**。每项课程都有交互入口或明确的实践条件，并包含原理、核心代码、操作步骤、常见问题、练习与官方来源。应用本身也是一个可阅读的工程示例。
+
+适合已经了解 JavaScript / TypeScript 和基本前端开发，希望系统学习 Electron 的开发者。它覆盖主要现代 Electron API 模块与常见桌面工程链，**不宣称所有 API 方法、硬件或每种平台组合都已经实现和验证**。
+
+## 快速开始
+
+### 直接使用安装包
+
+到 [GitHub Releases](https://github.com/morinyan/electron-lab/releases) 选择与你的系统和处理器匹配的文件。没有已发布的稳定 Release 时，可以先从源码启动；GitHub 的 Source code 压缩包不是桌面安装器。
+
+| 系统                        | 文件                           | 默认发行方式                            | 更新方式                               |
+| --------------------------- | ------------------------------ | --------------------------------------- | -------------------------------------- |
+| macOS Apple Silicon / Intel | 对应 arm64 / x64 的 DMG 或 ZIP | ad hoc 临时签名，无需 Developer ID 账号 | 检查 GitHub 版本，手动下载并替换应用   |
+| Windows x64                 | NSIS EXE                       | 未签名，直接分发                        | 已安装应用可下载、校验并经确认安装更新 |
+| Linux x64 / arm64           | AppImage                       | 无发行证书                              | 从实际 AppImage 启动时支持更新         |
+| Linux x64 / arm64           | DEB                            | 无发行证书，本地包安装                  | 下载新版后由系统包管理器安装           |
+
+免发行证书并不意味着没有系统提示。macOS Gatekeeper、Windows SmartScreen / Smart App Control、企业策略、Linux 运行库和文件权限仍然生效。请阅读 [安装与签名说明](docs/SIGNING.md)，其中包含官方依据、手动安装步骤和各平台的限制。
+
+### 从源码运行
+
+需要 **Node.js 24 LTS** 和 npm；支持 Node.js 22.12 及以上。建议使用仓库的 .nvmrc 固定本地环境。
 
 ```sh
-npm install
+git clone https://github.com/morinyan/electron-lab.git
+cd electron-lab
+npm ci
 npm run electron:install
 npm run dev
 ```
 
-`npm run dev` 会启动真实桌面窗口，同时热更新渲染端。Electron 45 的 npm 包按需下载二进制：npm install 安装包元数据，`npm run electron:install` 可以提前显式下载并按内置 checksum 校验；如果尚未下载，第一次启动也会触发下载。不要修改全局 npm 缓存权限来解决项目安装问题；本项目的 .npmrc 把缓存放在 .cache/npm。网络环境无法访问官方源时，可为该安装命令配置可信 ELECTRON_MIRROR；仍保留校验，不使用无校验替代。
+Electron 45 的 npm 包按需下载桌面运行时。electron:install 提前完成下载，仍使用内置校验；首次 dev 启动也可触发下载。网络受限时可为该安装命令设置可信 ELECTRON_MIRROR，项目不会关闭校验。
 
-```sh
-npm run dev:web    # 只预览 React 界面，不提供原生系统功能
-npm run check      # TypeScript 与核心测试
-npm run test:e2e   # 桌面 smoke / UI 流程；需要可用的 Electron 与 GUI 环境
-npm run test:ui    # 真实窗口点击、搜索、笔记自动保存、任务和模拟更新
-npm run build      # 编译 main、preload 和 renderer
-npm run preview    # 使用构建产物启动 Electron
-npm run pack       # 生成本机应用目录
-npm run test:package # 验证已生成的 macOS arm64 目录包、ASAR、Fuses 与重启持久化
-npm run dist       # 生成本机安装包，不自动发布
+npm run dev 打开真实桌面窗口，并对渲染端启用热更新。只想浏览课程界面可运行 npm run dev:web；浏览器预览会明确说明原生实验需要 Electron。
+
+## 可以学到什么
+
+| 能力路径     | 课程与应用中的实践                                                      |
+| ------------ | ----------------------------------------------------------------------- |
+| 基础与进程   | 生命周期、主进程 / preload / 渲染进程、IPC、contextBridge、单实例       |
+| 窗口与界面   | 菜单、对话框、多窗口、模态 / 无边框 / 透明窗口、WebContentsView         |
+| 系统与桌面   | 通知、托盘、Dock / 任务栏、快捷键、主题、显示器、深链接、开机启动       |
+| 文件与数据   | Markdown 笔记、任务、原子保存、文件授权、拖放、监听、备份、剪贴板、加密 |
+| 网络与浏览器 | 独立 Session、Cookie、请求、下载、权限、查找、缩放、打印和 PDF          |
+| 媒体与设备   | 截图、摄像头预览、屏幕录制，以及 USB / HID / 蓝牙 / 串口的条件实践      |
+| 性能与诊断   | Worker、Utility 进程、进程指标、内容追踪、本地日志、真实崩溃与恢复      |
+| 构建与发布   | ASAR、Fuses、跨平台安装器、GitHub Actions、GitHub Releases 与更新       |
+| 安全与权限   | sandbox、来源与参数校验、CSP、窗口边界、设备授权与内容保护              |
+| 高级集成     | Touch Bar、ShareMenu、扩展、Push、商店内购与本地 AI 集成的条件示例      |
+
+应用还包括课程搜索、收藏、学习进度、笔记、任务、文件工作台、窗口管理、事件监视器、更新面板和设置。
+
+**真实互动、条件互动、工程实践、拓展源码**分别标注。模拟更新始终显示 simulation；硬件、商店、签名和外部服务不会用假成功代替验证。详细范围见 [能力矩阵](docs/CAPABILITIES.md)。
+
+## 推荐学习顺序
+
+1. **从网页走进桌面**：理解进程与桥接，然后沿着窗口、菜单、对话框和本地笔记完成第一条调用链。
+2. **常用桌面能力**：多窗口、通知、快捷键、状态栏、主题和深链接，让应用具备日常客户端行为。
+3. **走向正式发布**：安全、日志、崩溃、后台任务、打包和更新，理解开发后的运行与维护。
+4. **进阶实验路线**：Session、原生网页、媒体、设备和平台专属能力，按环境条件逐项探索。
+
+每个实验都观察四件事：调用结果、用户实际看到的行为、资源是否释放、失败或重启后如何恢复。建议先执行实验，再阅读核心代码，最后在学习笔记里记录自己的解释。
+
+## 阅读源码
+
+```mermaid
+flowchart LR
+  UI[React 教学界面] --> P[隔离 preload]
+  P --> IPC[受控 IPC 与来源校验]
+  IPC --> Main[Electron 主进程服务]
+  Main --> OS[窗口 / 系统能力]
+  Main --> Store[本地数据与日志]
+  Main --> Worker[Worker / Utility 进程]
+  Main --> Update[GitHub Releases 更新]
+  Main -->|结构化事件| P
+  P --> UI
 ```
 
-浏览器预览里的原生按钮会说明需要 Electron，不能把浏览器预览当作桌面能力的验证。没有系统授权时，请在应用里查看实际返回结果与本地日志。
+| 入口                                             | 职责                                |
+| ------------------------------------------------ | ----------------------------------- |
+| [src/App.tsx](src/App.tsx)                       | 应用框架、导航、命令搜索与独立窗口  |
+| [src/data/curriculum.ts](src/data/curriculum.ts) | 70 项课程与推荐路线                 |
+| [shared/contracts.ts](shared/contracts.ts)       | 桥接类型、动作白名单和默认工作区    |
+| [electron/preload.ts](electron/preload.ts)       | contextBridge 与事件订阅            |
+| [electron/main.ts](electron/main.ts)             | 启动、窗口、安全协议和 IPC 调度     |
+| [electron/core.ts](electron/core.ts)             | 菜单、文件、工作区、日志与崩溃实验  |
+| [electron/native.ts](electron/native.ts)         | 原生系统、浏览器、媒体与后台能力    |
+| [electron/store.ts](electron/store.ts)           | 数据验证、串行事务和原子保存        |
+| [electron/updater.ts](electron/updater.ts)       | 真实 / 模拟更新、平台安装条件与确认 |
+| [.github/workflows](.github/workflows)           | CI、安装包构建与 Release 草稿       |
 
-## 应用里可以做什么
+更完整的调用链和资源生命周期见 [架构说明](docs/ARCHITECTURE.md)。
 
-- 学习中心：按类别、难度或关键词浏览课程，阅读代码与官方来源，运行对应实验，记录完成进度和收藏。
-- 桌面实验：原生菜单、右键菜单、消息/文件弹窗，多窗口、模态窗、无边框窗、透明窗、全屏与置顶。
-- 系统集成：通知与提醒、托盘/状态栏、Dock 角标、任务栏进度、快捷键、系统主题、电源状态、登录启动与深链接。
-- 工作区：本地笔记编辑、任务列表、自动保存，Markdown / JSON 导出与文本导入，数据目录查看。
-- 浏览器与媒体：独立 WebContentsView 文档视图、会话/Cookie、网络请求、真实文件下载、页面查找和缩放、打印/PDF、页面/桌面截图、媒体权限。
-- 开发诊断：进程指标、工作线程与 Utility 进程、端口通信、内容追踪、本地轮转日志、隔离窗口崩溃与恢复。
-- 发布实验：更新状态机演示，以及受条件限制的真实更新检查、下载和安装；打包、签名、公证、CI 和升级回归的工程指南。
+## GitHub 构建、发行与更新
 
-## 推荐学习方式
+默认更新源是公开的 morinyan/electron-lab GitHub Releases。使用者无需配置地址或登录 GitHub；客户端不包含 GH_TOKEN、GITHUB_TOKEN 或个人访问令牌。
 
-先跟随“从网页走进桌面”路线，把生命周期 → 进程模型 → preload/contextBridge → IPC → 窗口 → 菜单 → 对话框 → 本地笔记走通。每学一项，把代码里的主进程、预加载和页面职责用自己的话写到笔记里。
+正式发行还会免费生成 GitHub OIDC / Sigstore 数字签名证明，覆盖安装包、更新元数据和校验文件。下载 provenance.sigstore.json 后，可使用 gh attestation verify 验证仓库、工作流、标签和文件摘要。它证明构建来源，不替代操作系统发行证书；完整说明与可申请的 Windows 免费签名资料见 [FREE_SIGNING](docs/FREE_SIGNING.md)。
 
-接着学习“常用桌面能力”，完成一个真正可日常使用的笔记工具：多窗口、快捷键、通知、状态栏、设置和深链接。再跟随“走向正式发布”路线，验证安全、日志、崩溃、打包和升级。高级路线里的硬件、商店和 Push 需要对应环境，可以先阅读源码与数据流。
+- 只有公开的稳定 Release 会进入默认更新流程。草稿、预发布、缺失安装文件或更新元数据都会明确反馈。
+- 启动自动检查可在设置中启用。下载和安装分别确认，不会未经确认重启应用。
+- macOS 默认免证书包提供手动更新；可选的 Developer ID 签名 / 公证发布流程满足条件后才启用 macOS 自动安装。
+- Windows 使用 NSIS 更新链；Linux 自动安装仅适用于实际 AppImage。DEB 与开发模式使用手动 / 学习路径。
+- 填写自定义更新地址时，使用 generic feed；清空该地址恢复 GitHub 默认源。本机 update:server 保留用于教学。
 
-每个实验都应验证四件事：调用是否成功、用户实际看到了什么、资源是否释放、重启/失败后状态如何恢复。系统返回不支持或未授权也是需要理解的真实结果。
+工作流在官方托管的对应平台 runner 上构建 macOS arm64 / x64、Windows x64、Linux x64 / arm64。安装文件、blockmap 和平台元数据经过汇总校验，PR 会生成只读的安装包附件用于验证；标签或手动发行才创建 **Release 草稿**，不会直接公开发布。
 
-## 目录与数据
+维护者准备发行时先保持 package.json 与锁文件版本一致，再推送匹配的稳定 vX.Y.Z 标签。等待完整构建成功，检查草稿附件与发行说明，最后在 GitHub 发布。具体命令、首发步骤、可选签名配置和失败恢复见 [GitHub Releases 指南](docs/GITHUB_RELEASES.md)。
 
-```text
-electron/                 主进程、系统服务、预加载与后台任务
-shared/contracts.ts       页面与主进程共享的类型、动作白名单和默认工作区
-src/                      React 界面、课程、笔记、实验和设置
-src/data/curriculum.ts     70 个课程与 4 条学习路线
-docs/                     能力矩阵、架构和发布指南
-scripts/                  图标生成与本地更新服务器
-build/                    生成图标与 macOS entitlements
-tests/                    核心安全/数据逻辑和桌面流程验证
-dist/                     渲染端构建结果
-dist-electron/            main.cjs、preload.cjs 等 Electron 构建结果
-release/                  本机打包结果与更新元数据
-.runtime/                 开发模式的工作区、日志与教学会话
-```
+Fork 后要修改 package.json 的 repository、相关 GitHub 链接和构建配置，使自己发行的客户端查询自己的仓库；生成的 release policy 与更新 provider 应保持一致。不要把原项目的发行权限或令牌复制到 fork。
 
-开发数据默认保存在项目的 .runtime/，已经忽略版本控制。可用 ELECTRON_LAB_DATA_DIR 指定独立测试目录；打包版使用操作系统 userData。界面中的“数据目录”与“应用路径”会报告真实运行路径。[架构说明](docs/ARCHITECTURE.md) 解释窗口、IPC、存储和资源的生命周期。
+## 常用开发命令
 
-普通笔记使用 notes.upsert / notes.delete 按 ID 更新，主进程在同一保存事务里读取最新工作区再合并，两个窗口修改不同笔记会保留各自结果。已删除笔记的迟到更新会被拒绝。渲染端保留未确认草稿并等待保存响应；workspace.save 用于其他工作区字段与显式备份导入，不作为普通笔记自动保存入口。
+| 命令                                     | 用途                                                |
+| ---------------------------------------- | --------------------------------------------------- |
+| npm run dev                              | Electron 开发模式与渲染端热更新                     |
+| npm run dev:web                          | 浏览器学习预览                                      |
+| npm run check                            | 严格 TypeScript 与核心测试                          |
+| npm run build                            | 构建 main / preload / renderer，并检查必需产物      |
+| npm run format / format:check            | 统一代码格式 / 检查格式                             |
+| npm run test:e2e                         | 真实 Electron 端到端测试                            |
+| npm run test:ui                          | 界面、笔记、任务、搜索和模拟更新验收                |
+| npm run pack                             | 当前平台的应用目录包                                |
+| npm run dist:mac / dist:win / dist:linux | 对应平台的教学安装器，不上传                        |
+| npm run dist:release                     | 构建 GitHub Releases 所需安装包与元数据，不公开发布 |
+| npm run test:package                     | macOS 目录包、ASAR、Fuses 与重启持久化检查          |
+| npm run update:server                    | 本机更新服务，仅监听 127.0.0.1                      |
 
-## 安全设计
+跨平台产物优先由对应系统构建。CI 通过并不替代从互联网下载安装、系统权限、真实设备和跨版本升级验证。
 
-所有应用窗口使用 contextIsolation、sandbox 和关闭 nodeIntegration 的配置。preload 暴露有限的 invoke/onEvent 契约；主进程校验顶层受信任窗口、动作白名单和参数。远程文档视图不加载应用的特权 preload，默认拒绝弹出新窗口和未知权限。生产页面使用严格 CSP 与安全资源协议 lab://。
+## 数据与隐私
 
-文件操作使用用户通过原生对话框授权的令牌，主进程限制大小、模式和生命周期；页面没有任意文件路径读写、任意 shell 命令或任意脚本执行接口。教学网络会话与真实外部浏览器分离，清理动作只清理教学 partition。本地日志避免记录秘密，崩溃 reporter 默认不上传。
+开发数据默认位于忽略版本控制的 .runtime/；可用 ELECTRON_LAB_DATA_DIR 指定独立目录。打包版使用系统 userData。笔记、任务和学习进度保存在本机，日志与崩溃记录默认不上传。
 
-Electron 45 的剪贴板采用异步 read/write 与 ClipboardItem；课程示例已经使用当前版本 API。旧的同步 readImage/writeImage/readHTML/availableFormats 教程不能直接照抄到本项目。
+笔记按 ID 在主进程事务中合并，不同文档的多窗口修改会保留；删除后的迟到保存被拒绝。同一笔记的并行编辑仍采用最后提交覆盖，不提供实时协同编辑。
 
-## 打包、签名与真实更新
+摄像头、麦克风和录屏需要主动授权，媒体实验不上传内容。真实更新与官网网络实验会访问相应服务；开启自动检查后，会在启动时访问更新源。导出或上传诊断资料前请检查其中的用户内容。
 
-```sh
-npm run icons       # 用 Node 生成 PNG、ICNS、ICO 和状态栏模板图像
-npm run dist:mac     # 在 macOS 生成 DMG / ZIP
-npm run dist:win     # 在 Windows 构建 NSIS 安装包
-npm run dist:linux   # 在 Linux 生成 AppImage / deb
-npm run update:server
-```
+生产默认开启进程隔离、沙箱、严格 CSP、受控文件授权和安全 Fuses。相关问题按 [安全政策](SECURITY.md) 报告。
 
-安装包位于 release/。默认 electron-builder.yml 创建教学包，mac.identity:null，不使用本机私人开发证书，也不配置发布 feed。打包时关闭 RunAsNode、Node 环境选项和主进程 Inspector，启用 Cookie 加密、ASAR 完整性与仅从 ASAR 加载；macOS 修改 Fuses 后重置 ad hoc 签名以便本机启动。这不等于 Developer ID 签名或 Apple 公证。
+## 贡献、支持与许可
 
-正式构建使用单独的 electron-builder.release.yml，继承教学配置并显式选择 Developer ID Application 与环境变量更新源。配置自己的签名身份、公证凭据和可信 URL 后执行：
+欢迎 [提交问题](https://github.com/morinyan/electron-lab/issues)、修复、课程改进、平台验证、无障碍优化和翻译。先阅读 [贡献指南](CONTRIBUTING.md) 与 [行为准则](CODE_OF_CONDUCT.md)。
 
-```sh
-ELECTRON_LAB_UPDATE_URL=https://updates.your-domain.example/stable/ npm run dist:release
-```
+项目采用 [MIT License](LICENSE)。Electron、React 等依赖及第三方资料遵循各自的许可证；引用外部代码或资源时保留许可与署名。package.json 的 private:true 用于防止意外发布到 npm，不影响开源许可和 GitHub 发行。
 
-该命令构建本机安装包与对应更新元数据，保持 --publish never，不自动上传或发布。普通 npm run dist 不生成发布 feed；真实更新所需的 latest*.yml 使用正式配置生成。各平台优先使用对应系统 CI runner，macOS 目录包不能证明 Windows/Linux 可用。macOS 自动更新需要正式签名安装版，Linux AppImage 从真实包运行，deb 由系统包管理更新。
-
-test:package 在独立临时用户目录启动已打包应用，仅在测试启动参数中开启 127.0.0.1 Chromium CDP，以验证页面、ASAR、Utility 进程和重启数据。日常启动不默认开放远程调试；主进程 Node Inspector 的 fuse 保持关闭。
-
-`npm run update:server` 绑定 **127.0.0.1:8848**，只服务 release/ 中的安装和更新文件，支持 GET、HEAD 和单段 Range。它不暴露项目源码、数据目录或任意系统文件。应用设置里可以填入 `http://127.0.0.1:8848/` 作为本机更新 feed；正式服务使用 HTTPS。
-
-教学模拟会明确标注 simulation，按状态演示“检查 → 可用 → 下载 → 完成”，不发起真实下载或安装。真实模式读取已配置 feed，依赖对应平台的 latest*.yml、安装文件和校验信息。下载与安装分别需要明确确认，应用不会自行退出安装。[运行与发布指南](docs/OPERATIONS.md) 给出完整的旧版安装 → 新版构建 → feed → 下载 → 验证流程。
-
-## 平台与外部条件
-
-macOS 专属：Dock、原生窗口标签、Touch Bar、ShareMenu、APNs 与 Mac App Store 内购；Touch Bar 还需要对应硬件。Windows 专属：任务栏覆盖图标、Jump List 和安装身份相关通知。Linux 托盘与快捷键依赖桌面环境，safeStorage 依赖系统钥匙环。
-
-摄像头、麦克风、录屏、辅助功能由用户完成系统授权。WebUSB/WebHID、蓝牙与串口需要真实设备。APNs、内购、签名、公证和正式更新需要开发者身份或服务端；相关课程提供代码、原理和验证步骤，不伪造外部系统成功。
-
-## 官方参考
-
-- [Electron 进程模型](https://www.electronjs.org/docs/latest/tutorial/process-model)
-- [Electron 安全建议](https://www.electronjs.org/docs/latest/tutorial/security)
-- [contextBridge](https://www.electronjs.org/docs/latest/api/context-bridge)
-- [WebContentsView](https://www.electronjs.org/docs/latest/api/web-contents-view)
-- [应用分发](https://www.electronjs.org/docs/latest/tutorial/application-distribution)
-- [更新应用](https://www.electronjs.org/docs/latest/tutorial/updates)
-- [完整能力矩阵与课程来源](docs/CAPABILITIES.md)
-- [Chrome 扩展、代理、OAuth 与本地模型扩展练习](docs/ADVANCED.md)
-
-## 已完成的验证（2026-12-17）
-
-详细结果、打包检查与未验证的外部条件见 [交付验证记录](docs/VERIFICATION.md)。项目还提供 .github/workflows/ci.yml 和 package.yml 作为三平台检查与教学安装包的 CI 模板；本次未向 GitHub 推送或触发云端任务。
-
-在 macOS arm64、Electron 45.8.1 上完成了以下验证：
-
-- npm run typecheck：整个工程通过 TypeScript 严格检查。
-- npm test：21 项测试通过，覆盖文件与 IPC 安全边界、工作区原子保存、日志轮转、两个窗口独立笔记修改、删除后的迟到保存拒绝、版本冲突与后台线程。
-- npm run test:e2e：15 项真实 Electron 端到端测试全部通过，包括完整教学主页、真正进程重启后的数据恢复、原生文件授权与实际读写、重复原子替换后的文件监听、媒体二进制导出、多窗口通信、真实编辑器自动保存与并发笔记更新、隔离渲染进程的真实崩溃和恢复、远程页面与子框架安全、系统菜单、私有 Session、MessagePort、线程和 Utility 进程、剪贴板、截图与 PDF、更新状态机。
-
-端到端测试直接运行构建后的 Electron 客户端，通过 lab://app 载入界面；每项使用独立临时数据目录，并在结束时关闭进程、清理临时文件。文件选择器和确认对话框使用测试替身，文件读写、窗口、进程、IPC 和崩溃都是真实操作。剪贴板实验会完整恢复原内容。崩溃实验先等待窗口实际加载完成，验证主窗口与实验窗口 PID 不同，再验证终止、记录以及新进程恢复。
+验证结果与实际平台范围见 [交付记录](docs/VERIFICATION.md)。证书研究和安装限制见 [SIGNING](docs/SIGNING.md)。本地运行、打包与诊断细节见 [OPERATIONS](docs/OPERATIONS.md)。

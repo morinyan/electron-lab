@@ -1,7 +1,10 @@
-# 正式发布时继承教学配置，显式选择签名身份与真实更新服务。
+# 默认 GitHub Releases 教学包无需证书。npm run dist:release 会从 package.repository 派生 fork 身份。
+# 可选 mac-signed 模式由 scripts/release.mjs 严格检查凭据后启用 Developer ID 签名与公证。
 extends: ./electron-builder.yml
-mac:
-  identity: Developer ID Application
 publish:
-  provider: generic
-  url: ${env.ELECTRON_LAB_UPDATE_URL}
+  provider: github
+  owner: morinyan
+  repo: electron-lab
+  private: false
+  releaseType: draft
+  channel: latest

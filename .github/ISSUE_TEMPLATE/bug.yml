@@ -1,0 +1,39 @@
+name: 问题报告 / Bug report
+description: 报告可复现的界面、原生能力或课程问题。
+title: '[Bug]: '
+body:
+  - type: markdown
+    attributes:
+      value: 请使用合成数据复现，不提交凭据、私人文件、录屏或完整未检查的诊断日志。
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本与运行方式
+      placeholder: 例如 v1.0.0 安装包 / main 源码 npm run dev
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: 操作系统与架构
+      placeholder: 例如 macOS 15 arm64 / Windows 11 x64 / Ubuntu 24.04 x64
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 说明入口、参数、授权状态和操作顺序。
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 预期行为与实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 去除敏感信息的错误与截图
+      description: 标明问题涉及的课程、动作或日志时间；贴出最少必要内容。

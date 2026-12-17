@@ -163,7 +163,7 @@ test('built Electron launches through the production protocol and secure preload
     'app.info',
   );
   expect(info.name).toBe('Electron Lab');
-  expect(info.version).toBe('1.0.0');
+  expect(info.version).toMatch(/^[0-9]+[.][0-9]+[.][0-9]+$/);
   expect(info.electron).toMatch(/^45\./);
   expect(info.userData).toBe(desktop.dataDir);
   const boundary = await desktop.page.evaluate(() => ({
@@ -695,11 +695,15 @@ test('clipboard text and images round-trip with the original clipboard restored'
   await desktop.app.evaluate(async ({ clipboard, ClipboardItem }) => {
     const original = await clipboard.read();
     const snapshot = await Promise.all(
-      original.map(async (item) => {
-        const types: Record<string, Blob | Electron.ClipboardBookmark> = {};
-        for (const type of item.types) types[type] = await item.getType(type);
-        return new ClipboardItem(types);
-      }),
+      // An empty macOS pasteboard can expose an item without MIME representations.
+      // There is no content to snapshot, and constructing ClipboardItem({}) is invalid.
+      original
+        .filter((item) => item.types.length > 0)
+        .map(async (item) => {
+          const types: Record<string, Blob | Electron.ClipboardBookmark> = {};
+          for (const type of item.types) types[type] = await item.getType(type);
+          return new ClipboardItem(types);
+        }),
     );
     (
       globalThis as unknown as { __labClipboardSnapshot: Electron.ClipboardItem[] }
@@ -755,12 +759,16 @@ test('webContents captures and exports the current classroom without system scre
 test('updates distinguish simulation, unsupported development mode and completed downloads', async ({
   desktop,
 }) => {
-  const unconfigured = await success<{ status: string; mode: string }>(
-    desktop.page,
-    'update.check',
-  );
-  expect(unconfigured.status).toBe('unsupported');
-  expect(unconfigured.mode).toBe('unconfigured');
+  const defaultGitHub = await success<{
+    status: string;
+    mode: string;
+    source: string;
+    installMode: string;
+  }>(desktop.page, 'update.check');
+  expect(defaultGitHub.status).toBe('unsupported');
+  expect(defaultGitHub.mode).toBe('real');
+  expect(defaultGitHub.source).toBe('github');
+  expect(defaultGitHub.installMode).toBe('unavailable');
   await success(desktop.page, 'settings.update', {
     settings: { updateFeed: 'http://127.0.0.1:8787/' },
   });

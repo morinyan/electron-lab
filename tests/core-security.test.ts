@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import os from 'node:os';
 import {
   assertRecord,
   assertTrustedSender,
@@ -27,7 +28,7 @@ test('IPC trusted origins reject remote pages and non-entry pages', () => {
   );
 });
 test('protocol resource resolution cannot escape renderer root', () => {
-  const root = '/tmp/electron-lab-renderer';
+  const root = path.resolve(os.tmpdir(), 'electron-lab-renderer');
   assert.equal(
     safeProtocolResource(root, 'lab://app/assets/app.js'),
     path.join(root, 'assets/app.js'),

@@ -1,10 +1,12 @@
 import { _electron } from '@playwright/test';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 const root = process.cwd();
 const screenshotDir = path.join(root, '.runtime', 'screenshots');
 await mkdir(screenshotDir, { recursive: true });
-const env = { ...process.env, ELECTRON_LAB_DATA_DIR: path.join(root, '.runtime', 'ui-check') };
+const testProfile = await mkdtemp(path.join(os.tmpdir(), 'electron-lab-ui-'));
+const env = { ...process.env, ELECTRON_LAB_DATA_DIR: testProfile };
 delete env.ELECTRON_RUN_AS_NODE;
 delete env.ELECTRON_RENDERER_URL;
 const app = await _electron.launch({ args: [root], cwd: root, env, timeout: 45000 });
@@ -74,7 +76,7 @@ try {
   );
   await page.screenshot({ path: path.join(screenshotDir, 'updates.png') });
   await page.getByRole('button', { name: '学习概览', exact: true }).click();
-  await page.keyboard.press('Meta+k');
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');
   await page.getByRole('textbox', { name: '搜索课程与命令', exact: true }).fill('安全');
   await page.waitForSelector('.palette-results button');
   await page.keyboard.press('Escape');
@@ -93,4 +95,5 @@ try {
   );
 } finally {
   await app.close();
+  await rm(testProfile, { recursive: true, force: true });
 }
