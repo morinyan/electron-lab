@@ -54,3 +54,13 @@ curriculum.ts 的每项课程拥有独立 id、类别、API、原理、步骤、
 - extension：提供真实 API 源码和练习，需要设备、商店或额外集成。
 
 示例代码是解释关键 API 的教学摘录；有些代码跨 main/preload/renderer 三个文件，不能整段粘到单个进程运行。应用的完整安全实现以 electron/ 和 shared/contracts.ts 为准。
+
+## 混合技术边界
+
+技术融合页复用现有 preload 与动作白名单。hybrid-runtime.ts 验证参数，只运行随包的固定 SQLite / Python 脚本和已检测的 FFmpeg / ffprobe 程序；renderer 不能传入命令、脚本路径、SQL 或服务 URL。SQLite 事务在独立 Utility 进程执行，笔记原始工作区继续由 WorkspaceStore 管理，全文索引放在 userData/hybrid 下。Python 通过有界 JSON 标准输入输出通信，FFmpeg 输出固定两秒 WAV 并由 ffprobe 校验。
+
+hybrid-compute.ts 在固定 Utility 进程加载平台匹配的 Node-API 插件；WASM 同时提供主进程和 Chromium 渲染端样例。GLSL 着色器与 WebGPU 适配器检测在 renderer 本地进行。生产 CSP 仅新增 wasm-unsafe-eval，继续禁止任意 JavaScript eval；远程 WebContentsView 没有这些本地权限。
+
+Ollama 只有用户点击检测或生成时访问 127.0.0.1:11434 的固定 API。只允许最近检测到的本地模型，拒绝重定向和云模型标记，不下载模型。所有异步工作设输入、输出、时间和并发上限，窗口销毁、取消或退出时回收；Utility / Sidecar 是故障边界，并不自动成为执行任意第三方代码的沙箱。
+
+固定脚本、WASM 和原生模块作为 resources/hybrid 单独进入安装资源目录。C++ 必须按目标平台/架构构建，CI 的每个 runner 在打包前执行 hybrid:prepare。参考路线及进一步接入步骤见 [HYBRID_TECHNOLOGIES](HYBRID_TECHNOLOGIES.md)。

@@ -118,6 +118,46 @@ try {
   assert.equal(save.ok, true, save.error);
   const utility = await invoke(page, 'worker.run', { mechanism: 'utility', iterations: 200000 });
   assert.equal(utility.ok, true, utility.error);
+  const hybridStatus = await invoke(page, 'hybrid.status');
+  assert.equal(hybridStatus.ok, true, hybridStatus.error);
+  assert.equal(hybridStatus.data.runtimes.sqlite.state, 'available');
+  const indexed = await invoke(page, 'hybrid.sqlite.index');
+  assert.equal(indexed.ok, true, indexed.error);
+  assert.ok(indexed.data.dbPath.startsWith(path.join(profile, 'hybrid') + path.sep));
+  const searched = await invoke(page, 'hybrid.sqlite.search', { query: '打包版运行验证' });
+  assert.equal(searched.ok, true, searched.error);
+  assert.ok(searched.data.hits.some((item) => item.id === note.id));
+  const nativeCompute = await invoke(page, 'hybrid.native.run', { values: [1, 2, 3, 4, 5] });
+  assert.equal(nativeCompute.ok, true, nativeCompute.error);
+  assert.equal(nativeCompute.data.verified, true);
+  assert.equal(nativeCompute.data.summary.sum, 15);
+  assert.notEqual(nativeCompute.data.processId, info.data.pid);
+  assert.ok(
+    nativeCompute.data.nativePath.startsWith(
+      path.join(appPath, 'Contents', 'Resources', 'hybrid') + path.sep,
+    ),
+  );
+  const wasmCompute = await invoke(page, 'hybrid.wasm.run', { values: [1, 2, 3, 4, 5] });
+  assert.equal(wasmCompute.ok, true, wasmCompute.error);
+  assert.equal(wasmCompute.data.verified, true);
+  await page.getByRole('button', { name: '技术融合', exact: true }).click();
+  await page.locator('.hybrid-catalog button').filter({ hasText: 'WebAssembly' }).click();
+  await page.getByRole('button', { name: '在渲染进程运行 WASM', exact: true }).click();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-testid="hybrid-result"]')
+        ?.textContent.includes('Chromium WebAssembly renderer') &&
+      document
+        .querySelector('[data-testid="hybrid-result"]')
+        ?.textContent.includes('"verified": true'),
+  );
+  await page.screenshot({
+    path: path.join(root, '.runtime', 'hybrid-packaged.png'),
+    fullPage: true,
+    animations: 'disabled',
+  });
+  await page.getByRole('button', { name: '学习概览', exact: true }).click();
   const update = await invoke(page, 'update.check');
   assert.equal(update.data.mode, 'real');
   assert.equal(update.data.source, 'github');
@@ -147,6 +187,13 @@ try {
       notesPersistedAcrossRestart: true,
       secureFuses: true,
       update: update.data.mode,
+      hybrid: {
+        sqlite: indexed.data.indexed,
+        native: nativeCompute.data.verified,
+        nativeProcessId: nativeCompute.data.processId,
+        wasm: wasmCompute.data.verified,
+        rendererWasm: true,
+      },
       screenshot: '.runtime/screenshots/packaged-dashboard.png',
     }),
   );

@@ -28,6 +28,10 @@ export default defineConfig({
     root: '.',
     plugins: [rendererCsp(), react()],
     server: { host: '127.0.0.1', port: 5173, strictPort: true },
-    build: { outDir: 'dist', rollupOptions: { input: resolve('index.html') } },
+    build: {
+      outDir: 'dist',
+      assetsInlineLimit: 0,
+      rollupOptions: { input: resolve('index.html') },
+    },
   },
 });

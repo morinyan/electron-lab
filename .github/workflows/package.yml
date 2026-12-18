@@ -10,10 +10,16 @@ on:
       - scripts/prepare-release*
       - scripts/verify-release*
       - scripts/generate-icons.mjs
+      - scripts/build-native.mjs
+      - scripts/build-wasm.mjs
+      - scripts/before-pack.cjs
+      - scripts/verify-native-target*
       - electron/**
       - src/**
       - shared/**
       - build/**
+      - native/**
+      - resources/hybrid/**
       - tests/release.test.ts
       - tests/release-assets.test.ts
       - electron.vite.config.ts
@@ -109,6 +115,9 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Compile WebAssembly and native teaching module
+        run: npm run hybrid:prepare
+        timeout-minutes: 10
       - run: npm run check
       - name: Install the Electron runtime
         run: node scripts/install-electron-ci.mjs

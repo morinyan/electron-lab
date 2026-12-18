@@ -2,6 +2,7 @@ appId: dev.electron.lab
 productName: Electron Lab
 artifactName: Electron-Lab-${version}-${os}-${arch}.${ext}
 asar: true
+beforePack: scripts/before-pack.cjs
 electronFuses:
   resetAdHocDarwinSignature: true
   runAsNode: false
@@ -26,6 +27,8 @@ extraResources:
     to: release-policy.json
   - from: LICENSE
     to: LICENSE
+  - from: resources/hybrid
+    to: hybrid
 protocols:
   - name: Electron Lab Lesson
     schemes: [electron-lab]

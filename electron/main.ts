@@ -29,6 +29,8 @@ import {
 import { buildApplicationMenu, recordCrash, registerCoreLabs } from './core';
 import { registerUpdater } from './updater';
 import { ensureNativeTray, registerNativeLabs } from './native';
+import { registerHybridLabs } from './hybrid-runtime';
+import { registerHybridCompute } from './hybrid-compute';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -361,8 +363,8 @@ async function bootstrap(): Promise<void> {
   };
   protocol.handle('lab', appResourceHandler);
   const contentSecurityPolicy = devURL
-    ? "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws://127.0.0.1:* ws://localhost:* https://www.electronjs.org https://api.github.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
-    : "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://www.electronjs.org https://api.github.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+    ? "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws://127.0.0.1:* ws://localhost:* https://www.electronjs.org https://api.github.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    : "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://www.electronjs.org https://api.github.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
   appCSP = contentSecurityPolicy;
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     const headers = { ...details.responseHeaders };
@@ -552,6 +554,8 @@ async function bootstrap(): Promise<void> {
   registerCoreLabs(context, logger);
   registerNativeLabs(context);
   registerUpdater(context);
+  registerHybridLabs(context);
+  registerHybridCompute(context);
   const missing = (ACTIONS as readonly string[]).filter((action) => !handlers.has(action));
   if (missing.length) log('warn', '尚未注册的能力', missing);
   ipcMain.handle('lab:invoke', async (event, action: unknown, payload: unknown = {}) => {
@@ -595,7 +599,16 @@ async function bootstrap(): Promise<void> {
         duration: Date.now() - started,
         message,
       });
-      return { ok: false, error: message, code: 'LAB_ACTION_ERROR' };
+      const candidate =
+        error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+      const code =
+        typeof action === 'string' &&
+        action.startsWith('hybrid.') &&
+        typeof candidate === 'string' &&
+        /^[A-Z][A-Z0-9_]{1,60}$/.test(candidate)
+          ? candidate
+          : 'LAB_ACTION_ERROR';
+      return { ok: false, error: message, code };
     }
   });
   buildApplicationMenu(context);

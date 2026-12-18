@@ -11,6 +11,7 @@ import {
   FileText,
   FlaskConical,
   FolderOpen,
+  Layers3,
   LayoutDashboard,
   ListTodo,
   Loader2,
@@ -43,6 +44,7 @@ import { System, Windows } from './pages/Native';
 import { Diagnostics, Events, SettingsPage, Updates } from './pages/Engineering';
 import type { Page, PageProps } from './types';
 import { APP_VERSION } from './version';
+import { Hybrid } from './pages/Hybrid';
 interface NavItem {
   id: Page;
   title: string;
@@ -56,6 +58,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { id: 'dashboard', title: '学习概览', icon: LayoutDashboard },
       { id: 'lessons', title: '能力实验室', icon: FlaskConical, count: true },
+      { id: 'hybrid', title: '技术融合', icon: Layers3 },
     ],
   },
   {
@@ -174,6 +177,9 @@ function DesktopApp() {
   switch (page) {
     case 'lessons':
       body = <Lessons {...props} selectedId={lessonId} />;
+      break;
+    case 'hybrid':
+      body = <Hybrid {...props} />;
       break;
     case 'notes':
       body = <Notes {...props} />;

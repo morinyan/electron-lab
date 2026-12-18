@@ -6,6 +6,14 @@
 
 后续改动将在下一次发行前整理到版本记录中。
 
+### 技术融合教学
+
+- 新增“技术融合”页面、15 条技术路线和 7 组真实或条件实验，每条包含用途、调用链、接入步骤、源码、边界与练习。
+- 接入 SQLite / FTS5 笔记索引与检索、C++ Node-API 独立进程统计、主进程与 Chromium WebAssembly、WebGL2 像素计算及 WebGPU adapter 检测。
+- 接入固定 Python JSON Sidecar、FFmpeg 音频生成与 ffprobe 验证，以及固定本机 Ollama 模型检测和生成；缺失运行时明确反馈。
+- 增加 C++ / WAT 源码、编译脚本、平台打包资源与 CI 构建步骤，生产 CSP 只增加 WebAssembly 编译权限。
+- Rust、Go、.NET、Swift、ONNX / TensorFlow.js、设备通信、OAuth 同步与插件体系提供接入参考；参考路线保持与已实现实验区分。
+
 ## 1.0.2 — 更新流程体验
 
 - 新增“本机更新流程”卡，并排展示当前安装版本与检查发现的版本，按实际安装能力显示后续步骤。

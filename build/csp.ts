@@ -7,7 +7,10 @@ export function rendererCsp(): Plugin {
       order: 'pre',
       handler(html, context) {
         if (!context.server) return html;
-        return html.replace("script-src 'self';", "script-src 'self' 'unsafe-inline';");
+        return html.replace(
+          "script-src 'self' 'wasm-unsafe-eval';",
+          "script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline';",
+        );
       },
     },
   };

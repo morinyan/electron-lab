@@ -1,5 +1,31 @@
 # 交付验证记录
 
+## 2026-12-18：技术融合教学
+
+当前源码增加 15 条技术路线和 7 组实际或条件实验。公开 v1.0.2 是此前发行版，安装包尚未包含这批源码改动；不能将下列本机验证描述为已经发布新版。
+
+| 检查                  | 实际结果                                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript 与核心测试 | typecheck 通过；76 项 Node 测试通过，包含真正的 C++ 插件、WASM、SQLite / Python 脚本与原生打包目标校验                                   |
+| Electron 桌面回归     | 18 项通过；新增 SQLite 索引重启保留、C++ 独立进程、Chromium WASM 及条件运行时测试                                                        |
+| C++ 构建              | node-gyp 使用 Electron 45.8.1 官方头文件与校验信息，产出真实 macOS ARM64 Node-API 8 模块                                                 |
+| SQLite                | 实际 Electron Utility 进程探测 FTS5 / 中文，索引笔记，英文全文检索和短中文 LIKE、字面查询、删除重建和重启保留均通过                      |
+| C++                   | 产品 UI 调用真正 .node 模块，Utility PID 与主进程不同，sum=15 / mean=3 / variance=2 与 JS 基准一致                                       |
+| WebAssembly           | 153 字节模块可从 WAT 重编译复现；主进程与 Chromium 渲染端均验证 sum / mean，10 万项线性内存增长通过                                      |
+| GPU                   | 产品 UI 真正 WebGL2 shader 回读 [2,5,10,17]，与预期一致；本机 ANGLE Metal Apple M5，WebGPU requestAdapter 成功，不创建 device 或执行模型 |
+| Python                | 本机 3.15.2，固定 -I / -S / UTF-8 JSON 输入输出；英文词频、中文单字、输入看似代码仍作为数据处理通过                                      |
+| FFmpeg / ffprobe      | 本机 8.1.2，真实生成 2 秒 / 22050 Hz / 单声道 PCM WAV，ffprobe 核对与实际文件字节通过                                                    |
+| Ollama                | API 集成已实现；本机未运行模型服务，明确反馈条件；没有下载模型或完成推理实测                                                             |
+| macOS 目录包          | 真正 ASAR 包从项目外启动；resources/hybrid 中的插件、SQLite、WASM 能运行，Chromium WASM 和重启笔记保留通过                               |
+
+本机目录包使用本机已安装的同版本 Electron 运行时构建；首次默认打包曾停在运行时网络连接，改用 electron-builder 的 electronDist 本地发行路径后完成。没有改变正式发布工作流或关闭摘要/签名验证。RunAsNode 与主进程 Inspector 继续关闭，OnlyLoadAppFromAsar 保持开启。
+
+原生目标校验钩子已在本机目录包构建中实际执行，通过平台、架构、Electron 版本、源码和二进制 SHA256 检查；不同架构、跨系统、摘要变化、缺失文件与错误构建记录的 7 项测试通过。钩子拒绝把当前主机插件复制进不匹配的安装目标。
+
+测试在独立临时 profile 中进行，不修改日常应用数据。GPU 计时包括提交或回读，不能据此宣称真实硬件纯执行性能，也不能宣称原生 / WASM 比 JavaScript 快。Windows / Linux 的新原生插件打包和系统运行尚未实测；CI 已配置每个目标先构建该平台插件。Rust、Go、.NET、Swift、ONNX、账号同步、设备通信与插件体系仅提供参考教学，没有声称完成实际接入。
+
+复测：npm run hybrid:prepare、npm run check、npm run build、npm run test:e2e。macOS 可在目录包构建后运行 npm run test:package。产品 UI 和本机包截图保存在 .runtime/hybrid-compute-ui.png 与 .runtime/hybrid-packaged.png。教学步骤见 [HYBRID_TECHNOLOGIES](HYBRID_TECHNOLOGIES.md)。
+
 验证日期：2026-12-17。实际运行平台：macOS arm64。Electron 45.8.1，Chromium 156.0.8078.157，Electron 内置 Node.js 24.24.0。
 
 | 检查                  | 实际结果                                                                         |

@@ -11,3 +11,6 @@ build
 release-stage
 release-artifacts
 release-assets
+native/compute/build
+resources/hybrid/compute-build.json
+resources/hybrid/compute.node

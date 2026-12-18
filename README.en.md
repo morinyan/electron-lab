@@ -25,12 +25,21 @@ git clone https://github.com/morinyan/electron-lab.git
 cd electron-lab
 npm ci
 npm run electron:install
+npm run hybrid:prepare
 npm run dev
 ```
 
 The Electron runtime is downloaded on demand and verified using its bundled checksums. electron:install downloads it before development starts. A trusted ELECTRON_MIRROR can be supplied when the official download is unreachable; verification remains enabled.
 
 npm run dev starts the real desktop client with renderer hot reload. npm run dev:web offers a browser preview; native operations explicitly require Electron.
+
+hybrid:prepare compiles the genuine WAT module and the current platform's C++ Node-API addon using official Electron headers. Install the platform C/C++ build toolchain first. Python, FFmpeg and Ollama use existing local runtimes and report missing requirements explicitly.
+
+## Hybrid technology labs
+
+The current source adds a “技术融合” page with **15 integration routes and 7 practical labs**. The published v1.0.2 predates these changes; run the current source to try them. C++ / Node-API, WebAssembly, SQLite / FTS5 and GPU labs provide real implementations. Python text analysis, FFmpeg audio generation and an Ollama client use optional local runtimes. Each route explains use cases, communication, implementation steps, source files and limitations.
+
+Rust, Go, .NET, Swift, ONNX / TensorFlow.js, WebRTC / devices, OAuth / synchronization and plugins are documented integration routes. They are explicitly separated from implemented labs. See the [hybrid technology guide](docs/HYBRID_TECHNOLOGIES.md) for the feature comparison and tutorials.
 
 ## Download an installer
 

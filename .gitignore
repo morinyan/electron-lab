@@ -21,3 +21,6 @@ build/release-policy.json
 release-stage/
 release-artifacts/
 release-assets/
+native/compute/build/
+resources/hybrid/compute.node
+resources/hybrid/compute-build.json

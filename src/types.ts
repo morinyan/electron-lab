@@ -2,6 +2,7 @@ import type { LabResult, Note, Workspace } from '../shared/contracts';
 export type Page =
   | 'dashboard'
   | 'lessons'
+  | 'hybrid'
   | 'notes'
   | 'tasks'
   | 'files'

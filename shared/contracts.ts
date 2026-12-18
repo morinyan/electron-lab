@@ -221,5 +221,16 @@ export const ACTIONS = [
   'file.exportBinary',
   'notes.upsert',
   'notes.delete',
+  'hybrid.status',
+  'hybrid.sqlite.index',
+  'hybrid.sqlite.search',
+  'hybrid.python.analyze',
+  'hybrid.media.generate',
+  'hybrid.ai.models',
+  'hybrid.ai.generate',
+  'hybrid.cancel',
+  'hybrid.native.status',
+  'hybrid.native.run',
+  'hybrid.wasm.run',
 ] as const;
 export type ActionName = (typeof ACTIONS)[number];

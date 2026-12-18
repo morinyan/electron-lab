@@ -1,11 +1,13 @@
 import { build, Platform, Arch } from 'electron-builder';
 import { prepareRelease } from './prepare-release.mjs';
 import { targetPolicy, linuxArtifactOptions } from './release-policy.mjs';
+import { verifyNativeTarget } from './verify-native-target.mjs';
 const platform =
   process.argv[2] ||
   (process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'win' : 'linux');
 const arch = process.argv[3] || process.arch;
 targetPolicy(platform, arch);
+await verifyNativeTarget({ platform, arch });
 const signingMode = process.env.ELECTRON_LAB_SIGNING_MODE || 'unsigned';
 const project = await prepareRelease({
   tag: process.env.ELECTRON_LAB_RELEASE_TAG,

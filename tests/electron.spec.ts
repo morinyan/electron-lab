@@ -803,3 +803,183 @@ test('updates distinguish simulation, unsupported development mode and completed
   expect(install.message).toContain('模拟包不能安装');
   expect((await success<{ name: string }>(desktop.page, 'app.info')).name).toBe('Electron Lab');
 });
+
+test('hybrid SQLite uses a real utility process and persists English and short Chinese search indexes', async ({
+  desktop,
+}) => {
+  const status = await success<{
+    runtimes: { sqlite: { state: string; engine: string }; ollama: { state: string } };
+  }>(desktop.page, 'hybrid.status');
+  expect(status.runtimes.sqlite.state).toBe('available');
+  expect(status.runtimes.sqlite.engine).toContain('FTS5');
+  expect(status.runtimes.ollama.state).toBe('not-checked');
+  const note = {
+    id: 'hybrid-e2e-note',
+    title: 'SQLite 中文检索与 Electron',
+    body: 'Electron integration uses prepared statements. 中文学习与索引验证。',
+    tags: ['hybrid'],
+    updatedAt: new Date().toISOString(),
+  };
+  await success(desktop.page, 'notes.upsert', { note, mode: 'create' });
+  const indexed = await success<{ indexed: number; dbPath: string; fts5: boolean }>(
+    desktop.page,
+    'hybrid.sqlite.index',
+  );
+  expect(indexed.indexed).toBeGreaterThan(0);
+  expect(indexed.fts5).toBe(true);
+  expect(indexed.dbPath).toBe(path.join(desktop.dataDir, 'hybrid', 'notes.sqlite'));
+  expect((await fs.readFile(indexed.dbPath)).subarray(0, 16).toString()).toBe('SQLite format 3 ');
+  const english = await success<{ hits: { id: string }[]; engine: string }>(
+    desktop.page,
+    'hybrid.sqlite.search',
+    { query: 'prepared statements' },
+  );
+  expect(english.hits.some((item) => item.id === note.id)).toBe(true);
+  expect(english.engine).toContain('FTS5');
+  const chinese = await success<{ hits: { id: string }[]; engine: string }>(
+    desktop.page,
+    'hybrid.sqlite.search',
+    { query: '中文' },
+  );
+  expect(chinese.hits.some((item) => item.id === note.id)).toBe(true);
+  expect(chinese.engine).toContain('LIKE');
+  const literal = await success<{ total: number }>(desktop.page, 'hybrid.sqlite.search', {
+    query: 'x" OR 1=1 --',
+  });
+  expect(literal.total).toBe(0);
+  expect(
+    (
+      await invoke(desktop.page, 'hybrid.sqlite.search', {
+        query: 'Electron',
+        sql: 'DROP TABLE notes',
+      })
+    ).ok,
+  ).toBe(false);
+  await desktop.restart();
+  expect(
+    (
+      await success<{ hits: { id: string }[] }>(desktop.page, 'hybrid.sqlite.search', {
+        query: '中文',
+      })
+    ).hits.some((item) => item.id === note.id),
+  ).toBe(true);
+  await success(desktop.page, 'notes.delete', { id: note.id });
+  await success(desktop.page, 'hybrid.sqlite.index');
+  expect(
+    (
+      await success<{ total: number }>(desktop.page, 'hybrid.sqlite.search', {
+        query: 'prepared statements',
+      })
+    ).total,
+  ).toBe(0);
+});
+
+test('hybrid native and renderer WebAssembly run their real engines with a strict CSP', async ({
+  desktop,
+}) => {
+  const wasm = await success<{ verified: boolean; sum: number; mean: number; moduleBytes: number }>(
+    desktop.page,
+    'hybrid.wasm.run',
+    { values: [1, 2, 3, 4, 5] },
+  );
+  expect(wasm.verified).toBe(true);
+  expect(wasm.sum).toBe(15);
+  expect(wasm.mean).toBe(3);
+  expect(wasm.moduleBytes).toBeGreaterThan(8);
+  const native = await success<{ built: boolean; available: boolean }>(
+    desktop.page,
+    'hybrid.native.status',
+  );
+  if (native.available) {
+    const computed = await success<{
+      verified: boolean;
+      processId: number;
+      mainProcessId: number;
+      summary: { sum: number; nodeApiVersion: number };
+    }>(desktop.page, 'hybrid.native.run', { values: [1, 2, 3, 4, 5] });
+    expect(computed.verified).toBe(true);
+    expect(computed.processId).not.toBe(computed.mainProcessId);
+    expect(computed.summary.sum).toBe(15);
+    expect(computed.summary.nodeApiVersion).toBe(8);
+  } else {
+    expect((await invoke(desktop.page, 'hybrid.native.run', { values: [1, 2] })).ok).toBe(false);
+  }
+  expect((await invoke(desktop.page, 'hybrid.native.run', { values: ['1'] })).ok).toBe(false);
+  const errors: string[] = [];
+  desktop.page.on('pageerror', (error) => errors.push(error.message));
+  await desktop.page.getByRole('button', { name: '技术融合', exact: true }).click();
+  await expect(desktop.page.getByRole('heading', { name: '技术融合', exact: true })).toBeVisible();
+  await desktop.page.locator('.hybrid-catalog button').filter({ hasText: 'WebAssembly' }).click();
+  await desktop.page.getByLabel('计算数值', { exact: true }).fill('1, 2, 3, 4, 5');
+  await desktop.page.getByRole('button', { name: '在渲染进程运行 WASM', exact: true }).click();
+  await expect(desktop.page.getByTestId('hybrid-result')).toContainText(
+    'Chromium WebAssembly renderer',
+  );
+  await expect(desktop.page.getByTestId('hybrid-result')).toContainText('"verified": true');
+  const csp = await desktop.page
+    .locator('meta[http-equiv="Content-Security-Policy"]')
+    .getAttribute('content');
+  expect(csp).toContain("'wasm-unsafe-eval'");
+  expect(csp).not.toContain("'unsafe-eval'");
+  expect(errors).toEqual([]);
+});
+
+test('hybrid optional runtimes execute fixed work or report conditions without granting arbitrary commands', async ({
+  desktop,
+}) => {
+  const status = await success<{ runtimes: Record<string, { state: string }> }>(
+    desktop.page,
+    'hybrid.status',
+  );
+  if (status.runtimes.python.state === 'available') {
+    const python = await success<{
+      characters: number;
+      wordCount: number;
+      topWords: { word: string; count: number }[];
+    }>(desktop.page, 'hybrid.python.analyze', { text: 'Electron Python Electron 中文' });
+    expect(python.characters).toBe(Array.from('Electron Python Electron 中文').length);
+    expect(python.topWords.find((item) => item.word === 'electron')?.count).toBe(2);
+  } else
+    expect((await invoke(desktop.page, 'hybrid.python.analyze', { text: 'Electron' })).ok).toBe(
+      false,
+    );
+  expect(
+    (
+      await invoke(desktop.page, 'hybrid.python.analyze', {
+        text: 'Electron',
+        script: '/tmp/arbitrary.py',
+      })
+    ).ok,
+  ).toBe(false);
+  expect(
+    (await invoke(desktop.page, 'hybrid.media.generate', { command: 'echo injected' })).ok,
+  ).toBe(false);
+  expect(
+    (await invoke(desktop.page, 'hybrid.ai.generate', { model: 'unknown-model', prompt: 'hello' }))
+      .ok,
+  ).toBe(false);
+  if (
+    status.runtimes.ffmpeg.state === 'available' &&
+    status.runtimes.ffprobe.state === 'available'
+  ) {
+    const media = await success<{
+      path: string;
+      audioBase64: string;
+      duration: number;
+      sampleRate: number;
+      channels: number;
+    }>(desktop.page, 'hybrid.media.generate');
+    expect(media.path.startsWith(path.join(desktop.dataDir, 'hybrid', 'media') + path.sep)).toBe(
+      true,
+    );
+    expect(media.duration).toBeCloseTo(2);
+    expect(media.sampleRate).toBe(22050);
+    expect(media.channels).toBe(1);
+    const bytes = Buffer.from(media.audioBase64, 'base64');
+    expect(bytes.subarray(0, 4).toString()).toBe('RIFF');
+    expect(await fs.readFile(media.path)).toEqual(bytes);
+  }
+  const cancel = await success<{ cancelled: string[] }>(desktop.page, 'hybrid.cancel');
+  expect(cancel.cancelled).toEqual([]);
+  expect((await success<{ name: string }>(desktop.page, 'app.info')).name).toBe('Electron Lab');
+});

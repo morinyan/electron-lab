@@ -50,12 +50,35 @@ git clone https://github.com/morinyan/electron-lab.git
 cd electron-lab
 npm ci
 npm run electron:install
+npm run hybrid:prepare
 npm run dev
 ```
 
 Electron 45 的 npm 包按需下载桌面运行时。electron:install 提前完成下载，仍使用内置校验；首次 dev 启动也可触发下载。网络受限时可为该安装命令设置可信 ELECTRON_MIRROR，项目不会关闭校验。
 
 npm run dev 打开真实桌面窗口，并对渲染端启用热更新。只想浏览课程界面可运行 npm run dev:web；浏览器预览会明确说明原生实验需要 Electron。
+
+hybrid:prepare 从 WAT 编译 WebAssembly，并使用 Electron 官方头文件编译当前平台的 C++ Node-API 插件。需要 macOS Command Line Tools、Linux 的 C/C++ 工具链或 Windows Visual Studio C++ 工具。Python、FFmpeg 和 Ollama 使用本机已有运行时，缺失时实验会明确说明条件。
+
+打包前会校验原生模块的平台、架构、Electron 版本与源码 / 二进制摘要。默认命令构建当前主机目标；跨系统打包会被拒绝，避免生成携带错误原生插件的安装包。相同系统需要另一架构时，先使用 node scripts/build-native.mjs x64 或 arm64 构建该目标，再直接调用 electron-builder 对应架构；不能把不同架构的 .node 混用。
+
+## Electron 与其他技术一起开发
+
+源码中新增加“技术融合”页面：**15 条接入路线、7 组实际实验**，每条包含常用功能、通信链路、接入步骤、源码入口、错误处理和练习。已公开的 v1.0.2 是此前发行版；这些新功能需要从当前源码运行，后续版本发行后才包含在安装包里。
+
+| 接入技术         | 可以动手体验                                | 常用客户端功能                     |
+| ---------------- | ------------------------------------------- | ---------------------------------- |
+| C++ / Node-API   | 独立 Utility 进程加载真实插件，计算统计结果 | 本机 SDK、算法、音视频处理、硬件库 |
+| WebAssembly      | 主进程与 Chromium 渲染端运行真实模块        | 跨平台算法、解析、压缩、图像处理   |
+| SQLite / FTS5    | 索引当前笔记，英文全文搜索与短中文检索      | 离线资料库、聊天记录、缓存、搜索   |
+| WebGL2 / WebGPU  | 着色器计算并回读像素，检测真实适配器        | 图形、滤镜、3D 和 GPU 后端         |
+| Python           | 固定 JSON 标准输入输出协议的文本分析        | OCR、文档、科学计算、数据清洗      |
+| FFmpeg / ffprobe | 生成两秒音频、解析元数据并播放              | 转码、剪辑、缩略图、媒体导出       |
+| Ollama           | 手动检测已有本机模型并生成文本              | 本地摘要、写作与文本处理           |
+
+Rust、Go、.NET / C#、Swift / Objective-C、ONNX / TensorFlow.js、WebRTC 与设备、OAuth 同步和插件体系提供接入参考，当前未把这些参考路线标作已运行。完整比较与教学见 [混合技术指南](docs/HYBRID_TECHNOLOGIES.md)。
+
+建议先运行 SQLite 索引，再用同一组数字比较 C++ / WASM 的结果，然后运行 Python 和 FFmpeg 实验，最后按本机条件尝试 GPU 与本地模型。每项先阅读“接入教学流程”，再看实际结果、错误和资源清理。npm run test:hybrid 可复测这些跨进程与渲染端接入。
 
 ## 可以学到什么
 
@@ -100,18 +123,22 @@ flowchart LR
   P --> UI
 ```
 
-| 入口                                             | 职责                                |
-| ------------------------------------------------ | ----------------------------------- |
-| [src/App.tsx](src/App.tsx)                       | 应用框架、导航、命令搜索与独立窗口  |
-| [src/data/curriculum.ts](src/data/curriculum.ts) | 70 项课程与推荐路线                 |
-| [shared/contracts.ts](shared/contracts.ts)       | 桥接类型、动作白名单和默认工作区    |
-| [electron/preload.ts](electron/preload.ts)       | contextBridge 与事件订阅            |
-| [electron/main.ts](electron/main.ts)             | 启动、窗口、安全协议和 IPC 调度     |
-| [electron/core.ts](electron/core.ts)             | 菜单、文件、工作区、日志与崩溃实验  |
-| [electron/native.ts](electron/native.ts)         | 原生系统、浏览器、媒体与后台能力    |
-| [electron/store.ts](electron/store.ts)           | 数据验证、串行事务和原子保存        |
-| [electron/updater.ts](electron/updater.ts)       | 真实 / 模拟更新、平台安装条件与确认 |
-| [.github/workflows](.github/workflows)           | CI、安装包构建与 Release 草稿       |
+| 入口                                                     | 职责                                        |
+| -------------------------------------------------------- | ------------------------------------------- |
+| [src/App.tsx](src/App.tsx)                               | 应用框架、导航、命令搜索与独立窗口          |
+| [src/data/curriculum.ts](src/data/curriculum.ts)         | 70 项课程与推荐路线                         |
+| [shared/contracts.ts](shared/contracts.ts)               | 桥接类型、动作白名单和默认工作区            |
+| [electron/preload.ts](electron/preload.ts)               | contextBridge 与事件订阅                    |
+| [electron/main.ts](electron/main.ts)                     | 启动、窗口、安全协议和 IPC 调度             |
+| [electron/core.ts](electron/core.ts)                     | 菜单、文件、工作区、日志与崩溃实验          |
+| [electron/native.ts](electron/native.ts)                 | 原生系统、浏览器、媒体与后台能力            |
+| [electron/store.ts](electron/store.ts)                   | 数据验证、串行事务和原子保存                |
+| [electron/updater.ts](electron/updater.ts)               | 真实 / 模拟更新、平台安装条件与确认         |
+| [electron/hybrid-runtime.ts](electron/hybrid-runtime.ts) | SQLite、Python、FFmpeg 与本机模型的固定后端 |
+| [electron/hybrid-compute.ts](electron/hybrid-compute.ts) | C++ Node-API 与 WebAssembly 计算服务        |
+| [src/data/hybrid.ts](src/data/hybrid.ts)                 | 15 条融合技术路线与接入教学                 |
+| [native/compute](native/compute)                         | C++ 源码与 Node-API 构建配置                |
+| [.github/workflows](.github/workflows)                   | CI、安装包构建与 Release 草稿               |
 
 更完整的调用链和资源生命周期见 [架构说明](docs/ARCHITECTURE.md)。
 
