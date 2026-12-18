@@ -37,15 +37,16 @@
 
 Moving a web interface to the desktop introduces process boundaries, native windows, system integration, local persistence, permissions, recovery, installers and upgrades. Electron Lab puts those concerns in one usable application: run an experiment, inspect its result and source, then extend a focused example.
 
-**[Version 1.1.0](https://github.com/morinyan/electron-lab/releases/tag/v1.1.0) is publicly available**, combining three learning entry points with the original local workspace and release/update workflow:
+**[Version 1.2.0](https://github.com/morinyan/electron-lab/releases/tag/v1.2.0) adds the Chinese and US company desktop product library**, combining four learning entry points with the original local workspace and release/update workflow:
 
 | Entry point           | Contents                                                                                  | What you learn                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Electron capabilities | **70 lessons, 10 categories, 4 recommended paths**                                        | Which API performs the operation, in which process, with which permissions?             |
 | Hybrid technologies   | **15 integration routes, 7 implemented or conditional experiment groups**                 | How do databases, native algorithms, media tools and model services work with Electron? |
 | Business scenarios    | **42 product scenarios, 130 deduplicated features, 466 relationships, 10 practical labs** | What must a user accomplish, and which reusable features support that goal?             |
+| Company products      | **113 company groups, 278 product records, 263 sources**                                  | How do real product features, platforms and technical evidence relate to these labs?    |
 
-Current source also adds a **company desktop product library: 113 company groups, 278 product records and 263 sources**, covering Chinese and US businesses and linking their product needs to the classroom. This addition is **not included in the published v1.1.0 installers**. Run the current source to use the page, or read the complete [research tables](docs/DESKTOP_PRODUCTS.md) directly in the repository. No new release is implied by these source changes.
+The **company desktop product library** is included in v1.2.0, covering Chinese and US businesses and linking their product needs to the classroom. Browse, filter, compare and export records in the application, or read the complete [research tables](docs/DESKTOP_PRODUCTS.md) directly in the repository.
 
 The application exposes **143 allowlisted main-process actions**, including **19 business actions**. Renderer-side Canvas, media, game, WASM and GPU examples also show features that can run without additional privileged IPC. Business research includes **34 primary documentation sources**.
 
@@ -57,7 +58,7 @@ The project is for frontend developers familiar with JavaScript/TypeScript, deve
 
 ### Download an installer
 
-Open the [latest public stable Release](https://github.com/morinyan/electron-lab/releases/latest) and select an installer matching your OS and CPU architecture. Version **v1.1.0** contains the business and hybrid classrooms described here. GitHub's automatic “Source code” archives contain source, not a desktop installer. Main may contain changes beyond a public release tag; consult the release entry for the actual downloadable version.
+Open the [latest public stable Release](https://github.com/morinyan/electron-lab/releases/latest) and select an installer matching your OS and CPU architecture. Version **v1.2.0** contains the company product library alongside the business and hybrid classrooms described here. GitHub's automatic “Source code” archives contain source, not a desktop installer. Main may contain changes beyond a public release tag; consult the release entry for the actual downloadable version.
 
 | System  | Architecture                    | Artifact   | Installation and update path                                                                                             |
 | ------- | ------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -116,7 +117,7 @@ Observe visible behavior, results, events, failures and resource cleanup before 
 
 ## Application pages
 
-Current source contains **15 main pages**. The company product library below is an addition after the published v1.1.0 release.
+The application contains **15 main pages**. The company product library joins the classroom in v1.2.0.
 
 | UI entry                          | What you can do                                                                                                       |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -258,7 +259,7 @@ Read [Hybrid technologies](docs/HYBRID_TECHNOLOGIES.md) and the focused guides f
 
 ![Chinese and US company desktop product library](docs/assets/desktop-products.png)
 
-The current source includes “企业产品库”, a browsable research catalog of desktop clients from well-known Chinese and US enterprises. Internet businesses are the priority, with additional software, hardware, industrial, media and financial companies. Use it to compare the tasks behind office suites, messaging clients, creative tools, AI workspaces, developer tools, file utilities, security software, gaming platforms and engineering or trading applications. The page is a source addition after **v1.1.0**; the existing public installers do not contain it.
+Version **v1.2.0** includes “企业产品库”, a browsable research catalog of desktop clients from well-known Chinese and US enterprises. Internet businesses are the priority, with additional software, hardware, industrial, media and financial companies. Use it to compare the tasks behind office suites, messaging clients, creative tools, AI workspaces, developer tools, file utilities, security software, gaming platforms and engineering or trading applications.
 
 The **2026-12-18** research snapshot contains **113 company groups, 278 product records and 263 sources**:
 
@@ -438,7 +439,7 @@ Provenance does not replace platform certificates or guarantee warning-free inst
 After the target release is public, install GitHub CLI and verify its complete downloaded assets in a new directory:
 
 ```sh
-gh release download v1.1.0 --repo morinyan/electron-lab --dir release-assets
+gh release download v1.2.0 --repo morinyan/electron-lab --dir release-assets
 node scripts/verify-release-assets.mjs --directory release-assets --repo morinyan/electron-lab --attestation
 ```
 
@@ -447,6 +448,8 @@ This verifies every target, actual bytes and metadata and calls official attesta
 ### Upgrade an installed client
 
 Public `morinyan/electron-lab` Releases are the default provider; no GitHub client login or embedded GH_TOKEN/GITHUB_TOKEN/PAT is needed. Only public stable versions with required assets qualify.
+
+When upgrading from v1.1.0 or an earlier version to **v1.2.0**, verify the discovered target, repository and architecture, then open “企业产品库” after restarting to view the new page.
 
 1. Choose “检查真实更新” under “发布与更新”; inspect installed/discovered versions, repository and architecture.
 2. Default **macOS**: choose “到 Release 下载更新”, verify matching DMG/ZIP, fully quit and replace the existing app.
@@ -460,7 +463,7 @@ An optional valid `updateFeed` selects generic updates; clearing it restores Git
 
 Fork maintainers should change repository/homepage/bugs, relevant links and build configuration, then rebuild so release policy and updater use their repository. Keep publication credentials out of clients/forks.
 
-The verified public macOS arm64 applications passed a real **v1.0.1 → v1.1.0** exercise: the old application found the GitHub release, and the new application retained notes, tasks, settings, progress, favorites and the dark theme. The downloaded v1.1.0 ASAR app also passed business/hybrid execution and restart checks. Two v1.0.2 checks stopped with a GitHub network timeout and remain recorded as failed checks. See [Verification](docs/VERIFICATION.md) for evidence and the limits of OS installation validation.
+Historical verification of the public macOS arm64 applications passed a real **v1.0.1 → v1.1.0** exercise: the old application found the GitHub release, and the new application retained notes, tasks, settings, progress, favorites and the dark theme. The downloaded v1.1.0 ASAR app also passed business/hybrid execution and restart checks. Two v1.0.2 checks stopped with a GitHub network timeout and remain recorded as failed checks. See [Verification](docs/VERIFICATION.md) for v1.2.0 public-package and upgrade results, dated evidence and the limits of OS installation validation.
 
 ## Configuration, data and privacy
 
@@ -543,6 +546,7 @@ Use [docs/README.md](docs/README.md) for the complete document navigation. Detai
 
 | Symptom/question                     | Check                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Company product library missing      | Upgrade to v1.2.0 and open “企业产品库”; the complete research tables are also available in the repository.                 |
 | Runtime missing/download failed      | Run electron:install; inspect network/checksum error. Use trusted mirrors while preserving verification.                    |
 | Native module unavailable            | Run hybrid:prepare with compiler tools; verify target/digests. macOS arm64 addon cannot be reused on Windows/x64.           |
 | Resource missing in a package        | Check beforePack/target preparation and resources/hybrid; run the actual target app.                                        |

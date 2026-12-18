@@ -1,7 +1,17 @@
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, realpath, unlink, rm } from 'node:fs/promises';
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  unlink,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { parseArgs } from 'node:util';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -9,9 +19,37 @@ const require = createRequire(import.meta.url);
 const { getCurrentFuseWire, FuseV1Options } = require('@electron/fuses');
 const root = process.cwd();
 const packageVersion = JSON.parse(await readFile('package.json', 'utf8')).version;
+const { values: options } = parseArgs({
+  strict: true,
+  allowPositionals: false,
+  options: { app: { type: 'string' }, output: { type: 'string' } },
+});
 if (process.platform !== 'darwin')
   throw new Error('当前脚本验证 macOS arm64 教学包；其他平台请使用对应系统。');
-const appPath = path.join(root, 'release/mac-arm64/Electron Lab.app');
+if (options.app)
+  assert.ok(
+    path.isAbsolute(options.app) && options.app.endsWith('.app'),
+    '--app must be an absolute path to a verified .app directory',
+  );
+const appPath = await realpath(
+  options.app ?? path.join(root, 'release/mac-arm64/Electron Lab.app'),
+);
+const outputPath = options.output ? path.resolve(options.output) : undefined;
+if (outputPath) {
+  const relativeOutput = path.relative(appPath, outputPath);
+  assert.ok(
+    relativeOutput === '..' ||
+      relativeOutput.startsWith('..' + path.sep) ||
+      path.isAbsolute(relativeOutput),
+    '--output must be outside the tested application',
+  );
+}
+const screenshotDirectory = outputPath
+  ? path.join(path.dirname(outputPath), 'screenshots')
+  : path.join(root, '.runtime', 'screenshots');
+const screenshotPath = (name) => path.join(screenshotDirectory, name);
+const screenshotReference = (name) =>
+  outputPath ? screenshotPath(name) : path.join('.runtime', 'screenshots', name);
 const executablePath = path.join(appPath, 'Contents/MacOS/Electron Lab');
 await access(executablePath);
 const fuses = await getCurrentFuseWire(appPath);
@@ -27,6 +65,8 @@ delete env.ELECTRON_RUN_AS_NODE;
 delete env.ELECTRON_RENDERER_URL;
 delete env.NODE_OPTIONS;
 const profile = await realpath(await mkdtemp(path.join(os.tmpdir(), 'electron-lab-package-')));
+const startedAt = new Date().toISOString();
+let result, failure;
 let owned, browser;
 const stop = async () => {
   if (browser) {
@@ -158,7 +198,6 @@ const waitForBusiness = async (page, expected) => {
   );
 };
 try {
-  const screenshotDirectory = path.join(root, '.runtime', 'screenshots');
   await mkdir(screenshotDirectory, { recursive: true });
   let page = await launch();
   const info = await invoke(page, 'app.info');
@@ -218,13 +257,94 @@ try {
         ?.textContent.includes('"verified": true'),
   );
   await page.screenshot({
-    path: path.join(root, '.runtime', 'hybrid-packaged.png'),
+    path: outputPath
+      ? screenshotPath('hybrid-packaged.png')
+      : path.join(root, '.runtime', 'hybrid-packaged.png'),
     fullPage: true,
     animations: 'disabled',
   });
+  await page.getByRole('button', { name: '企业产品库', exact: true }).click();
+  const productsTable = page.getByRole('table', { name: '中美企业桌面产品表', exact: true });
+  await productsTable.waitFor();
+  const productCards = await page.locator('.products-summary > div').evaluateAll((cards) =>
+    cards.map((card) => ({
+      label: card.querySelector('span')?.textContent.trim(),
+      count: Number(card.querySelector('strong')?.textContent.trim()),
+    })),
+  );
+  const productCount = (label) => {
+    const count = productCards.find((card) => card.label === label)?.count;
+    assert.ok(Number.isSafeInteger(count), 'Invalid bundled product count for ' + label);
+    return count;
+  };
+  const productCatalog = {
+    companies: productCount('企业研究分组'),
+    products: productCount('桌面产品记录'),
+    sources: productCount('公开资料来源'),
+    documentedStackProducts: productCount('具有技术栈资料的产品'),
+  };
+  assert.deepEqual(productCatalog, {
+    companies: 113,
+    products: 278,
+    sources: 263,
+    documentedStackProducts: 41,
+  });
+  const productGuidePath = path.join(
+    appPath,
+    'Contents',
+    'Resources',
+    'docs',
+    'DESKTOP_PRODUCTS.md',
+  );
+  const productGuide = await readFile(productGuidePath, 'utf8');
+  assert.ok(productGuide.includes('113 个企业研究分组、278 条产品记录、263 条来源'));
+  for (const recordId of ['cn-wechat', 'us-p-salesforce-slack', 'us-s-slack-electron'])
+    assert.ok(
+      productGuide.includes('`' + recordId + '`'),
+      'Missing packaged research record ' + recordId,
+    );
+  await page
+    .locator('.content-scroll')
+    .evaluate((container) => container.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+  await page.screenshot({
+    path: screenshotPath('packaged-desktop-products.png'),
+    animations: 'disabled',
+  });
+  await page.getByLabel('企业国家归属', { exact: true }).selectOption('US');
+  await page.getByLabel('搜索企业产品库', { exact: true }).fill('Slack');
+  await productsTable.getByRole('button', { name: 'Slack', exact: true }).waitFor();
+  assert.equal(await productsTable.locator('tbody tr').count(), 1);
+  assert.ok((await productsTable.textContent()).includes('Salesforce'));
+  await productsTable.getByRole('button', { name: '产品与证据', exact: true }).click();
+  const productDialog = page.getByRole('dialog');
+  await productDialog.waitFor();
+  const evidenceText = await productDialog.textContent();
+  for (const phrase of ['Electron', '2016', '2020', '历史架构证据'])
+    assert.ok(evidenceText.includes(phrase), 'Packaged Slack evidence must preserve ' + phrase);
+  await productDialog.getByRole('button', { name: '关闭弹窗', exact: true }).click();
+  await productsTable.getByRole('checkbox', { name: '比较产品 Slack', exact: true }).check();
+  await page.getByRole('button', { name: '比较 1 / 4', exact: true }).click();
+  const comparison = page.getByRole('table', { name: '桌面产品比较表', exact: true });
+  await comparison.waitFor();
+  assert.ok((await comparison.textContent()).includes('Slack'));
+  assert.ok((await comparison.textContent()).includes('Salesforce'));
+  await page.getByRole('dialog').getByRole('button', { name: '关闭弹窗', exact: true }).click();
+  await productsTable.getByRole('button', { name: '产品与证据', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: '即时通信与团队聊天', exact: true })
+    .click();
+  await page.getByRole('table', { name: '客户端场景表', exact: true }).waitFor();
+  assert.equal(await page.getByLabel('筛选场景', { exact: true }).inputValue(), 'im');
+  assert.ok(
+    (await page.getByRole('table', { name: '客户端场景表', exact: true }).textContent()).includes(
+      '即时通信与团队聊天',
+    ),
+  );
   // Navigate real packaged React views and read the bundled catalog from its rendered statistics.
   await page.getByRole('button', { name: '业务场景地图', exact: true }).click();
   await page.getByRole('table', { name: '客户端场景表', exact: true }).waitFor();
+  await page.getByRole('button', { name: '重置', exact: true }).click();
   const catalogCards = await page.locator('.business-summary > div').evaluateAll((cards) =>
     cards.map((card) => ({
       label: card.querySelector('span')?.textContent.trim(),
@@ -448,9 +568,8 @@ try {
   assert.equal(update.data.source, 'github');
   assert.equal(update.data.installMode, 'manual');
   assert.ok(['not-available', 'available', 'error'].includes(update.data.status));
-  await mkdir(path.join(root, '.runtime', 'screenshots'), { recursive: true });
   await page.screenshot({
-    path: path.join(root, '.runtime', 'screenshots', 'packaged-dashboard.png'),
+    path: screenshotPath('packaged-dashboard.png'),
   });
   await stop();
   await new Promise((resolve) => setTimeout(resolve, 200));
@@ -482,50 +601,84 @@ try {
     businessBeforeRestart,
     'Business data must survive a packaged restart without rewriting or losing records',
   );
-  console.log(
-    JSON.stringify({
-      ok: true,
-      packaged: info.data.packaged,
-      version: info.data.version,
-      asar: info.data.appPath,
-      userData: info.data.userData,
-      cwd: os.tmpdir(),
-      utility: utility.data,
-      notesPersistedAcrossRestart: true,
-      secureFuses: true,
-      update: update.data.mode,
-      hybrid: {
-        sqlite: indexed.data.indexed,
-        native: nativeCompute.data.verified,
-        nativeProcessId: nativeCompute.data.processId,
-        wasm: wasmCompute.data.verified,
-        rendererWasm: true,
+  result = {
+    ok: true,
+    packaged: info.data.packaged,
+    version: info.data.version,
+    asar: info.data.appPath,
+    userData: info.data.userData,
+    cwd: os.tmpdir(),
+    utility: utility.data,
+    notesPersistedAcrossRestart: true,
+    secureFuses: true,
+    update: update.data.mode,
+    hybrid: {
+      sqlite: indexed.data.indexed,
+      native: nativeCompute.data.verified,
+      nativeProcessId: nativeCompute.data.processId,
+      wasm: wasmCompute.data.verified,
+      rendererWasm: true,
+    },
+    desktopProducts: {
+      catalog: productCatalog,
+      packagedGuide: productGuidePath,
+      slackEvidenceHistoricalScope: true,
+      comparison: true,
+      businessScenario: 'im',
+      screenshot: screenshotReference('packaged-desktop-products.png'),
+    },
+    business: {
+      schemaVersion: restoredBusiness.schemaVersion,
+      catalog: businessCatalog,
+      navigation: ['scenarios', 'features', 'links', 'matrix'],
+      matrixDefaultScenarios: 5,
+      matrixMaximumScenarios: 8,
+      sheetPersistedAcrossRestart: true,
+      editorHistoryPersistedAcrossRestart: editorHistory.length,
+      bookmarkPersistedAcrossRestart: bookmark.id,
+      terminal: { command: diagnostic.command, label: diagnostic.label },
+      agent: {
+        planId: agentPlan.id,
+        noteId: agentNote.id,
+        approvalRequired: true,
+        executedOnce: true,
       },
-      business: {
-        schemaVersion: restoredBusiness.schemaVersion,
-        catalog: businessCatalog,
-        navigation: ['scenarios', 'features', 'links', 'matrix'],
-        matrixDefaultScenarios: 5,
-        matrixMaximumScenarios: 8,
-        sheetPersistedAcrossRestart: true,
-        editorHistoryPersistedAcrossRestart: editorHistory.length,
-        bookmarkPersistedAcrossRestart: bookmark.id,
-        terminal: { command: diagnostic.command, label: diagnostic.label },
-        agent: {
-          planId: agentPlan.id,
-          noteId: agentNote.id,
-          approvalRequired: true,
-          executedOnce: true,
-        },
-        screenshots: [
-          '.runtime/screenshots/packaged-business-map.png',
-          '.runtime/screenshots/packaged-business-sheet.png',
-        ],
-      },
-      screenshot: '.runtime/screenshots/packaged-dashboard.png',
-    }),
-  );
+      screenshots: [
+        screenshotReference('packaged-business-map.png'),
+        screenshotReference('packaged-business-sheet.png'),
+      ],
+    },
+    screenshot: screenshotReference('packaged-dashboard.png'),
+  };
+} catch (error) {
+  failure = error;
 } finally {
-  await stop();
-  await rm(profile, { recursive: true, force: true });
+  try {
+    await stop();
+    await rm(profile, { recursive: true, force: true });
+  } catch (error) {
+    failure ??= error;
+  }
 }
+if (outputPath) {
+  await mkdir(path.dirname(outputPath), { recursive: true });
+  await writeFile(
+    outputPath,
+    JSON.stringify(
+      {
+        startedAt,
+        finishedAt: new Date().toISOString(),
+        scope: 'mac-arm64-ASAR-package',
+        appPath,
+        exitCode: failure ? 1 : 0,
+        result: failure ? { ...result, ok: false } : result,
+        ...(failure ? { error: { name: failure.name, message: failure.message } } : {}),
+      },
+      null,
+      2,
+    ) + '\n',
+    { mode: 0o600, flag: 'wx' },
+  );
+}
+if (failure) throw failure;
+console.log(JSON.stringify(result));

@@ -72,7 +72,7 @@ BusinessStore 在 userData/business.json 保存 schema 1 的报价表、文本�
 
 ## 企业与桌面产品研究
 
-企业产品库是当前 main 源码新增的只读资料模块，**尚未进入正式 Release，v1.1.0 安装包未包含它**。[shared/desktop-products/schema.ts](../shared/desktop-products/schema.ts) 定义企业、产品、资料来源和技术声明；[china.ts](../shared/desktop-products/china.ts) 与 [us.ts](../shared/desktop-products/us.ts) 提供研究记录；[index.ts](../shared/desktop-products/index.ts) 统一创建 ID 索引、统计、筛选和导出函数。资料随应用构建加载，页面查阅使用本地数组，不扫描用户安装的软件，也不在搜索时发起在线采集。
+企业产品库是 **v1.2.0** 新增的只读资料模块。[shared/desktop-products/schema.ts](../shared/desktop-products/schema.ts) 定义企业、产品、资料来源和技术声明；[china.ts](../shared/desktop-products/china.ts) 与 [us.ts](../shared/desktop-products/us.ts) 提供研究记录；[index.ts](../shared/desktop-products/index.ts) 统一创建 ID 索引、统计、筛选和导出函数。资料随应用构建加载，页面查阅使用本地数组，不扫描用户安装的软件，也不在搜索时发起在线采集。
 
 研究日期 2026-12-18 的目录包括 113 个企业分组、278 条产品、263 条来源：中国 46 / 125，美国 67 / 153。41 款产品至少有一条技术资料声明；258 条来源已读取、4 条仅为检索线索、1 条待核实。企业按开发运营主体与集团关系分组，品牌、收购与跨境说明放在企业记录；产品以平台列表合并多个系统版本，并区分独立客户端、套件组件、PWA、CLI 和历史状态。技术声明保留技术层次、证据类别、适用平台或版本范围、来源 ID，避免将某个组件或旧版本的技术推广到整个产品。
 

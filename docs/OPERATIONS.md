@@ -57,7 +57,7 @@ npm run test:e2e -- --grep 'enterprise desktop products'
 
 `docs:products` 只读取仓库中的研究数据，重建文档的统计、企业表、两国产品表和来源索引，并按项目规则格式化。核心测试验证实体关系、证据、静态表和 CSV / JSON；桌面测试实际验证筛选、比较、授权文件导出、企业导航与场景联动。在线资料的更新仍需维护者主动读取核实。
 
-浏览器预览可以检索、比较和打开公开资料；CSV 与 JSON 文件导出使用 Electron 原生保存对话框。CSV 导出全部当前筛选结果，完整 JSON 导出全部企业、产品和来源。研究资料随构建只读加载，与 workspace.json 和 business.json 分开。当前企业产品库属于 main 后续新增内容，公开 v1.1.0 安装包尚未包含。
+浏览器预览可以检索、比较和打开公开资料；CSV 与 JSON 文件导出使用 Electron 原生保存对话框。CSV 导出全部当前筛选结果，完整 JSON 导出全部企业、产品和来源。研究资料随构建只读加载，与 workspace.json 和 business.json 分开；企业产品库从 v1.2.0 纳入客户端。
 
 ## 目录包与安装包
 

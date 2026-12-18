@@ -258,6 +258,8 @@ export async function collectRelease({
       documentUrl('docs/HYBRID_TECHNOLOGIES.md') +
       ') · [业务场景、三张表与代表实战](' +
       documentUrl('docs/BUSINESS_SCENARIOS.md') +
+      ') · [中美企业桌面产品研究](' +
+      documentUrl('docs/DESKTOP_PRODUCTS.md') +
       ')',
     '- [发行与更新指南](' +
       documentUrl('docs/GITHUB_RELEASES.md') +
