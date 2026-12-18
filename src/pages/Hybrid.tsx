@@ -43,8 +43,10 @@ const implementationLabels = {
 const sampleText =
   'Electron connects Python with JSON. Electron keeps the interface responsive. Python analyzes local text.';
 
-export function Hybrid({ run }: PageProps) {
-  const [selectedId, setSelectedId] = useState('sqlite');
+export function Hybrid({ run, technologyId }: PageProps & { technologyId?: string }) {
+  const [selectedId, setSelectedId] = useState(() =>
+    hybridTechnologies.some((item) => item.id === technologyId) ? technologyId! : 'sqlite',
+  );
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [status, setStatus] = useState<RuntimeStatus>();
@@ -78,6 +80,13 @@ export function Hybrid({ run }: PageProps) {
   const result = results[selected.id];
   const runtimeKey = selected.id === 'ffmpeg' ? 'ffmpeg' : selected.id;
   const runtime = selected.id === 'node-api' ? nativeStatus : status?.runtimes?.[runtimeKey];
+  useEffect(() => {
+    if (technologyId && hybridTechnologies.some((item) => item.id === technologyId)) {
+      setSelectedId(technologyId);
+      setQuery('');
+      setCategory('all');
+    }
+  }, [technologyId]);
 
   async function refresh() {
     if (!isDesktop) return;

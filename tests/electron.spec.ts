@@ -9,6 +9,13 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { LabBridge, LabEvent, LabResult, Note, Workspace } from '../shared/contracts';
+import type {
+  BusinessState,
+  BusinessChatState,
+  BusinessMessage,
+  BusinessCalendarEvent,
+  BusinessAgentPlan,
+} from '../shared/business-contracts';
 
 const projectRoot = process.cwd();
 type ProbeWindow = Window & { electronLab: LabBridge; __labE2EEvents?: LabEvent[] };
@@ -982,4 +989,254 @@ test('hybrid optional runtimes execute fixed work or report conditions without g
   const cancel = await success<{ cancelled: string[] }>(desktop.page, 'hybrid.cancel');
   expect(cancel.cancelled).toEqual([]);
   expect((await success<{ name: string }>(desktop.page, 'app.info')).name).toBe('Electron Lab');
+});
+test('business tables search, filter, compare and export their actual scenario data', async ({
+  desktop,
+}, testInfo) => {
+  await desktop.page.getByRole('button', { name: '业务场景地图', exact: true }).click();
+  await expect(
+    desktop.page.getByRole('table', { name: '客户端场景表', exact: true }),
+  ).toBeVisible();
+  await desktop.page.getByLabel('搜索业务地图').fill('即时通信');
+  await expect(desktop.page.getByRole('table', { name: '客户端场景表' })).toContainText(
+    '即时通信与团队聊天',
+  );
+  await desktop.page.getByRole('button', { name: '查看功能', exact: true }).click();
+  await expect(desktop.page.getByRole('tab', { name: '功能表', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(desktop.page.getByRole('table', { name: '客户端功能表' })).toContainText('消息');
+  await desktop.page.getByRole('button', { name: '重置', exact: true }).click();
+  await desktop.page.getByRole('tab', { name: '场景与功能对照表', exact: true }).click();
+  await desktop.page.getByLabel('筛选场景').selectOption('im');
+  const rows = desktop.page.getByRole('table', { name: '场景功能关系明细' }).locator('tbody tr');
+  expect(await rows.count()).toBeGreaterThan(5);
+  await expect(rows.first()).toContainText('即时通信与团队聊天');
+  await desktop.page.getByRole('button', { name: '并排矩阵', exact: true }).click();
+  const matrix = desktop.page.getByRole('table', { name: '场景功能对照矩阵' });
+  await expect(matrix).toBeVisible();
+  await expect(desktop.page.getByLabel('筛选场景')).toHaveCount(0);
+  const checkedScenarios = desktop.page.locator('.business-matrix-controls input:checked');
+  while (await checkedScenarios.count()) await checkedScenarios.first().uncheck();
+  await desktop.page.getByLabel('比较即时通信与团队聊天', { exact: true }).check();
+  await expect(matrix.locator('thead th')).toHaveCount(2);
+  await expect(matrix.locator('thead')).toContainText('即时通信与团队聊天');
+  const matrixDestination = path.join(desktop.dataDir, 'business-im-matrix.csv');
+  await mockFileDialogs(desktop.app, matrixDestination, matrixDestination);
+  await desktop.page.getByRole('button', { name: '导出筛选表', exact: true }).click();
+  await expect(desktop.page.getByRole('status')).toContainText('表格已导出');
+  const matrixCSV = await fs.readFile(matrixDestination, 'utf8');
+  expect(matrixCSV.split('\r\n')[0]).toBe(
+    '\uFEFF"功能ID","规范功能","实现范围","即时通信与团队聊天"',
+  );
+  expect(matrixCSV).toContain('"messages"');
+  expect(matrixCSV).not.toContain('"sheet-formulas"');
+  const destination = path.join(desktop.dataDir, 'business-catalog.json');
+  await mockFileDialogs(desktop.app, destination, destination);
+  await desktop.page.getByRole('button', { name: '全量 JSON', exact: true }).click();
+  await expect(desktop.page.getByRole('status')).toContainText('表格已导出');
+  const exported = JSON.parse(await fs.readFile(destination, 'utf8'));
+  expect(exported.schemaVersion).toBe(1);
+  expect(exported.scenarios.length).toBeGreaterThanOrEqual(40);
+  expect(exported.features.length).toBeGreaterThanOrEqual(120);
+  expect(exported.mappings.length).toBeGreaterThan(400);
+  expect(exported.labs.length).toBe(10);
+  expect(exported.sources.length).toBe(34);
+  expect(exported.scenarioGroups.length).toBe(8);
+  await desktop.page.getByRole('button', { name: '关系明细', exact: true }).click();
+  await desktop.page.getByRole('button', { name: '重置', exact: true }).click();
+  await desktop.page.getByRole('tab', { name: '场景表', exact: true }).click();
+  await desktop.page.locator('.content-scroll').evaluate((node) => {
+    node.scrollTop = 0;
+  });
+  await desktop.page.screenshot({ path: testInfo.outputPath('business-map.png') });
+  await desktop.page.getByRole('tab', { name: '功能表', exact: true }).click();
+  await desktop.page.getByLabel('搜索业务地图').fill('sheet-formulas');
+  await desktop.page.getByRole('button', { name: '实现流程', exact: true }).click();
+  await desktop.page
+    .getByRole('button', { name: '技术融合 · Python JSON Sidecar', exact: true })
+    .click();
+  await expect(
+    desktop.page.getByRole('heading', { name: 'Python JSON Sidecar', exact: true }),
+  ).toBeVisible();
+});
+
+test('business spreadsheet formulas, document versions, calendar and bookmarks persist through restart', async ({
+  desktop,
+}) => {
+  await desktop.page.getByRole('button', { name: '业务实战', exact: true }).click();
+  await expect(
+    desktop.page.getByRole('heading', { name: '业务场景实验室', exact: true }),
+  ).toBeVisible();
+  const state = await success<BusinessState>(desktop.page, 'business.get');
+  expect(state.sheet.cells).toHaveLength(5);
+  const cells = structuredClone(state.sheet.cells);
+  cells[1][1] = '9';
+  cells[1][2] = '12';
+  cells[1][3] = '=B2*C2';
+  const saved = await success<{ revision: number }>(desktop.page, 'business.sheet.save', {
+    cells,
+    expectedRevision: state.sheet.revision,
+  });
+  expect(saved.revision).toBe(1);
+  expect(
+    (await invoke(desktop.page, 'business.sheet.save', { cells, expectedRevision: 0 })).ok,
+  ).toBe(false);
+  await success(desktop.page, 'business.editor.save', {
+    title: '业务版本记录',
+    text: 'one\ntwo\nthree',
+    expectedRevision: 0,
+  });
+  await success(desktop.page, 'business.editor.save', {
+    title: '业务版本记录',
+    text: 'one\nupdated\nthree',
+    expectedRevision: 1,
+  });
+  const history = await success<{ text: string }[]>(desktop.page, 'business.editor.history');
+  expect(history[0].text).toContain('updated');
+  expect(history[1].text).toBe('one\ntwo\nthree');
+  const event = await success<BusinessCalendarEvent>(desktop.page, 'business.calendar.save', {
+    title: '中文,日历;事件',
+    start: '2027-01-01T09:00:00+08:00',
+    end: '2027-01-01T10:00:00+08:00',
+    description: 'line one\nline two',
+  });
+  expect(event.start).toBe('2027-01-01T01:00:00.000Z');
+  const calendarPath = path.join(desktop.dataDir, 'calendar.ics');
+  await mockFileDialogs(desktop.app, calendarPath, calendarPath);
+  const exported = await success<{ cancelled: boolean; path: string }>(
+    desktop.page,
+    'business.calendar.export',
+    { ids: [event.id] },
+  );
+  expect(exported.cancelled).toBe(false);
+  const ics = await fs.readFile(calendarPath, 'utf8');
+  expect(ics).toContain('BEGIN:VCALENDAR\r\n');
+  expect(ics).toContain('DTSTART:20270101T010000Z');
+  expect(ics).toContain('SUMMARY:中文\\,日历\\;事件');
+  const bookmark = await success<{ id: string }>(desktop.page, 'business.bookmarks.save', {
+    title: '业务学习文档',
+    url: 'https://nodejs.org/api/',
+  });
+  expect(
+    (
+      await invoke(desktop.page, 'business.bookmarks.save', {
+        title: '危险链接',
+        url: 'file:///etc/passwd',
+      })
+    ).ok,
+  ).toBe(false);
+  await desktop.restart();
+  const restored = await success<BusinessState>(desktop.page, 'business.get');
+  expect(restored.sheet.cells[1][1]).toBe('9');
+  expect(restored.editor.text).toContain('updated');
+  expect(restored.calendar.find((item) => item.id === event.id)?.uid).toBe(event.uid);
+  expect(restored.bookmarks.some((item) => item.id === bookmark.id)).toBe(true);
+  const persisted = JSON.parse(
+    await fs.readFile(path.join(desktop.dataDir, 'business.json'), 'utf8'),
+  );
+  expect(persisted.schemaVersion).toBe(1);
+  expect(persisted.sheet.cells).toEqual(cells);
+  expect(
+    (await success<Workspace>(desktop.page, 'workspace.get')).notes.some(
+      (note) => note.id === 'welcome',
+    ),
+  ).toBe(true);
+});
+
+test('business chat delivers only to a joined peer and deduplicates offline messages across windows', async ({
+  desktop,
+}) => {
+  expect((await success<BusinessState>(desktop.page, 'business.get')).chat.messages).toEqual([]);
+  await success<BusinessChatState>(desktop.page, 'business.chat.join', { peer: 'alice' });
+  const original = { clientId: 'e2e-business-chat', to: 'bob', text: '真实本机消息与离线回执验证' };
+  const queued = await success<BusinessMessage>(desktop.page, 'business.chat.send', original);
+  expect(queued.status).toBe('queued');
+  expect((await success<BusinessMessage>(desktop.page, 'business.chat.send', original)).id).toBe(
+    queued.id,
+  );
+  const popupPromise = desktop.app.waitForEvent('window');
+  await success(desktop.page, 'window.create', { kind: 'business-chat' });
+  const bob = await popupPromise;
+  await waitForBridge(bob);
+  await expect(bob.getByRole('heading', { name: '业务场景实验室', exact: true })).toBeVisible();
+  expect((await success<BusinessState>(bob, 'business.get')).chat.messages).toEqual([]);
+  const joined = await success<BusinessChatState>(bob, 'business.chat.join', { peer: 'bob' });
+  expect(joined.messages.some((message) => message.id === queued.id)).toBe(true);
+  expect(
+    (await invoke(desktop.page, 'business.chat.ack', { id: queued.id, status: 'read' })).ok,
+  ).toBe(false);
+  const received = await success<BusinessMessage>(bob, 'business.chat.ack', {
+    id: queued.id,
+    status: 'read',
+  });
+  expect(received.status).toBe('read');
+  const senderState = await success<BusinessState>(desktop.page, 'business.get');
+  expect(senderState.chat.messages.find((message) => message.id === queued.id)?.status).toBe(
+    'read',
+  );
+  expect((await success<BusinessMessage>(desktop.page, 'business.chat.send', original)).id).toBe(
+    queued.id,
+  );
+  expect((await invoke(bob, 'business.chat.send', { ...original, from: 'alice' })).ok).toBe(false);
+  await success(bob, 'business.chat.leave');
+  const again = await success<BusinessChatState>(bob, 'business.chat.join', { peer: 'bob' });
+  expect(again.messages.find((message) => message.id === queued.id)?.status).toBe('read');
+  await bob.close();
+});
+
+test('business diagnostic terminal is bounded and approved workflow creates one real note', async ({
+  desktop,
+}) => {
+  const version = await success<{ stdout: string; exitCode: number }>(
+    desktop.page,
+    'business.terminal.run',
+    { command: 'version' },
+  );
+  expect(version.stdout).toContain('Electron');
+  expect(version.exitCode).toBe(0);
+  const listed = await success<{ stdout: string }>(desktop.page, 'business.terminal.run', {
+    command: 'list-workspace',
+  });
+  expect(listed.stdout).toContain('business.json');
+  expect((await invoke(desktop.page, 'business.terminal.run', { command: 'rm -rf /' })).ok).toBe(
+    false,
+  );
+  expect(
+    (
+      await invoke(desktop.page, 'business.terminal.run', {
+        command: 'date',
+        executable: '/bin/sh',
+      })
+    ).ok,
+  ).toBe(false);
+  const cancelledPlan = await success<BusinessAgentPlan>(desktop.page, 'business.agent.plan');
+  expect(
+    (await invoke(desktop.page, 'business.agent.run', { planId: cancelledPlan.id, approve: false }))
+      .ok,
+  ).toBe(false);
+  await success(desktop.page, 'business.agent.cancel', { planId: cancelledPlan.id });
+  expect(
+    (await invoke(desktop.page, 'business.agent.run', { planId: cancelledPlan.id, approve: true }))
+      .ok,
+  ).toBe(false);
+  const plan = await success<BusinessAgentPlan>(desktop.page, 'business.agent.plan');
+  expect(plan.steps).toHaveLength(3);
+  const before = await success<Workspace>(desktop.page, 'workspace.get');
+  const completed = await success<{ status: string; noteId: string }>(
+    desktop.page,
+    'business.agent.run',
+    { planId: plan.id, approve: true },
+  );
+  expect(completed.status).toBe('completed');
+  const after = await success<Workspace>(desktop.page, 'workspace.get');
+  expect(after.notes.length).toBe(before.notes.length + 1);
+  expect(after.notes.find((note) => note.id === completed.noteId)?.body).toBe(plan.noteBody);
+  expect(
+    (await invoke(desktop.page, 'business.agent.run', { planId: plan.id, approve: true })).ok,
+  ).toBe(false);
+  expect((await success<Workspace>(desktop.page, 'workspace.get')).notes.length).toBe(
+    after.notes.length,
+  );
 });

@@ -55,6 +55,18 @@ curriculum.ts 的每项课程拥有独立 id、类别、API、原理、步骤、
 
 示例代码是解释关键 API 的教学摘录；有些代码跨 main/preload/renderer 三个文件，不能整段粘到单个进程运行。应用的完整安全实现以 electron/ 和 shared/contracts.ts 为准。
 
+## 业务场景、功能与实战
+
+业务学习有两层。shared/business-catalog.ts 定义场景、规范功能、多对多关系、实现状态和官方来源；Business.tsx 将同一数据渲染为三张表及并排矩阵，并生成真实 CSV / JSON 导出。目录的关系角色表达业务作用，功能的实现状态表达当前源码范围，两者可以独立筛选。表中每个功能通过稳定 ID 关联 Electron 课程、融合技术和代表实验，完整快照见 [业务场景指南](BUSINESS_SCENARIOS.md)。
+
+BusinessLab.tsx 组织十个业务实验。公式解析、文本撤销、Canvas2D、HTMLMediaElement 和翻牌状态在渲染端执行；窗口、受授权导出、持久化、日历、消息投递和子进程通过 19 个 business.* 动作执行。shared/business-seeds.ts 给 UI 和持久化工作区提供同一份报价样例，避免教学步骤与首次启动数据不一致。
+
+BusinessStore 在 userData/business.json 保存 schema 1 的报价表、文本及历史、书签、日程和消息，与原来的 workspace.json 独立。写入排队，在最新状态上验证修订号，原子替换后提交内存快照；失败不报告保存成功。编辑器保留最近 20 个版本。目录数据是只读教学资料，不随用户修改而变化。
+
+本机 Alice / Bob 聊天把 sender 绑定到一个参与者，消息使用序号和 clientId 去重。未加入窗口不会从 business.get 获取正文；聊天正文与回执只定向发送给加入的窗口，不经公共事件总线广播。接收者才能确认送达 / 已读；离开、关闭和再次加入处理离线重放。它用于学习窗口通信和消息状态，远端产品还需要独立身份认证与服务端协议。
+
+日历使用稳定 UID 和 UTC 事件导出标准 ICS，包含 CRLF、文本转义和按 UTF-8 字节折行。提醒必须主动开启，只在窗口和应用本次运行期生效；编辑、删除、关闭和退出会清理计时器。诊断终端只接收四个固定只读命令，不接收 shell 文本。Agent 的固定三步计划受发送窗口、有效期和一次性审批约束，批准后通过现有笔记事务创建真实笔记，并处理取消。具体调用与失败流程见 [业务后端实验](business/BACKEND_LABS.md)。
+
 ## 混合技术边界
 
 技术融合页复用现有 preload 与动作白名单。hybrid-runtime.ts 验证参数，只运行随包的固定 SQLite / Python 脚本和已检测的 FFmpeg / ffprobe 程序；renderer 不能传入命令、脚本路径、SQL 或服务 URL。SQLite 事务在独立 Utility 进程执行，笔记原始工作区继续由 WorkspaceStore 管理，全文索引放在 userData/hybrid 下。Python 通过有界 JSON 标准输入输出通信，FFmpeg 输出固定两秒 WAV 并由 ffprobe 校验。

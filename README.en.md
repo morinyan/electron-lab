@@ -35,6 +35,18 @@ npm run dev starts the real desktop client with renderer hot reload. npm run dev
 
 hybrid:prepare compiles the genuine WAT module and the current platform's C++ Node-API addon using official Electron headers. Install the platform C/C++ build toolchain first. Python, FFmpeg and Ollama use existing local runtimes and report missing requirements explicitly.
 
+## Business scenario map and practical labs
+
+The current source includes **42 desktop product scenarios, 130 deduplicated features, 466 scenario–feature relationships and 10 practical labs**, supported by 34 primary documentation sources. Open “业务场景地图” in the sidebar to browse the scenario table, feature table and relationship table. Search and filters, comparison of up to eight scenarios, feature details, source references, CSV exports and a full JSON export share one catalog.
+
+![Business scenario map](docs/assets/business-map.png)
+
+The product families cover office and knowledge work, communication, design and creation, media and reading, development and data, intelligence and language, files and transfer, and system utilities. Features are labeled by the scope of this project: existing capability, representative lab, conditional integration or implementation guide. See the [business scenario guide](docs/BUSINESS_SCENARIOS.md) for the full tables, research and tutorials.
+
+Open “业务实战” to use the quotation spreadsheet, two-window chat, calendar with ICS export, text editor with version history, restricted document browser with bookmarks, Canvas drawing and image editing, local media playlist, memory game, diagnostic terminal and approved local Agent workflow. Each lab connects a product task to its state, Electron boundary, implementation steps and verification goals.
+
+Chat is a real local IPC relay with offline replay and receipts. Reminders require an explicit action and run only during the current application/window lifetime. The terminal offers four read-only diagnostics; the Agent executes a fixed, reviewed three-step workflow that creates a real note. Remote collaboration, general PTY sessions and model-driven planning are further integration work described in the catalog. The published v1.0.2 predates these business and hybrid additions; run the current source to try them.
+
 ## Hybrid technology labs
 
 The current source adds a “技术融合” page with **15 integration routes and 7 practical labs**. The published v1.0.2 predates these changes; run the current source to try them. C++ / Node-API, WebAssembly, SQLite / FTS5 and GPU labs provide real implementations. Python text analysis, FFmpeg audio generation and an Ollama client use optional local runtimes. Each route explains use cases, communication, implementation steps, source files and limitations.

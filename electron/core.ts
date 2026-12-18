@@ -588,7 +588,17 @@ export function registerCoreLabs(ctx: ServiceContext, logger: LocalLogger): void
   });
   ctx.register('window.create', (payload) => {
     const kind = textValue(payload.kind, 'lesson', 40);
-    if (!['lesson', 'notes', 'inspector', 'frameless', 'modal', 'transparent'].includes(kind))
+    if (
+      ![
+        'lesson',
+        'notes',
+        'inspector',
+        'frameless',
+        'modal',
+        'transparent',
+        'business-chat',
+      ].includes(kind)
+    )
       throw new Error('不支持该教学窗口类型。');
     const win = ctx.openWindow(kind);
     return { id: win.id, kind, title: win.getTitle() };

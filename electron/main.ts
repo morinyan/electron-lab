@@ -31,6 +31,7 @@ import { registerUpdater } from './updater';
 import { ensureNativeTray, registerNativeLabs } from './native';
 import { registerHybridLabs } from './hybrid-runtime';
 import { registerHybridCompute } from './hybrid-compute';
+import { registerBusinessLabs } from './business';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -195,15 +196,16 @@ const readMainBounds = (): Electron.Rectangle | undefined => {
 };
 function openWindow(kind: string): BrowserWindow {
   const primary = kind === 'main';
+  const workspaceWindow = primary || kind === 'business-chat';
   const frame = !['frameless', 'transparent'].includes(kind);
   const saved = primary ? readMainBounds() : undefined;
   const workArea = screen.getPrimaryDisplay().workArea;
-  const width = primary
+  const width = workspaceWindow
     ? Math.max(1040, Math.min(1440, workArea.width - 24))
     : kind === 'inspector'
       ? 950
       : 780;
-  const height = primary ? Math.max(720, Math.min(930, workArea.height - 24)) : 650;
+  const height = workspaceWindow ? Math.max(720, Math.min(930, workArea.height - 24)) : 650;
   const titles: Record<string, string> = {
     main: 'Electron Lab',
     notes: '独立学习笔记',
@@ -213,13 +215,14 @@ function openWindow(kind: string): BrowserWindow {
     modal: '原生模态子窗口',
     transparent: '透明窗口实验',
     crash: '隔离的崩溃实验',
+    'business-chat': '本机消息会话 · Bob',
   };
   const win = new BrowserWindow({
     width,
     height,
     ...(saved ?? {}),
-    minWidth: primary ? 1040 : 420,
-    minHeight: primary ? 720 : 320,
+    minWidth: workspaceWindow ? 1040 : 420,
+    minHeight: workspaceWindow ? 720 : 320,
     show: false,
     title: titles[kind] ?? 'Electron Lab',
     backgroundColor:
@@ -556,6 +559,7 @@ async function bootstrap(): Promise<void> {
   registerUpdater(context);
   registerHybridLabs(context);
   registerHybridCompute(context);
+  await registerBusinessLabs(context);
   const missing = (ACTIONS as readonly string[]).filter((action) => !handlers.has(action));
   if (missing.length) log('warn', '尚未注册的能力', missing);
   ipcMain.handle('lab:invoke', async (event, action: unknown, payload: unknown = {}) => {
@@ -603,7 +607,7 @@ async function bootstrap(): Promise<void> {
         error && typeof error === 'object' && 'code' in error ? error.code : undefined;
       const code =
         typeof action === 'string' &&
-        action.startsWith('hybrid.') &&
+        (action.startsWith('hybrid.') || action.startsWith('business.')) &&
         typeof candidate === 'string' &&
         /^[A-Z][A-Z0-9_]{1,60}$/.test(candidate)
           ? candidate

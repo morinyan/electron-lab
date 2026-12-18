@@ -3,6 +3,8 @@ export type Page =
   | 'dashboard'
   | 'lessons'
   | 'hybrid'
+  | 'business'
+  | 'businessLab'
   | 'notes'
   | 'tasks'
   | 'files'

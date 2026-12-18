@@ -1,4 +1,5 @@
 /** The only capabilities exposed to an isolated renderer. Keep this contract small and reviewable. */
+import { BUSINESS_ACTIONS } from './business-contracts';
 export interface LabResult<T = unknown> {
   ok: boolean;
   data?: T;
@@ -232,5 +233,6 @@ export const ACTIONS = [
   'hybrid.native.status',
   'hybrid.native.run',
   'hybrid.wasm.run',
+  ...BUSINESS_ACTIONS,
 ] as const;
 export type ActionName = (typeof ACTIONS)[number];

@@ -13,6 +13,8 @@ import {
   FolderOpen,
   Layers3,
   LayoutDashboard,
+  LibraryBig,
+  BriefcaseBusiness,
   ListTodo,
   Loader2,
   Maximize2,
@@ -45,6 +47,8 @@ import { Diagnostics, Events, SettingsPage, Updates } from './pages/Engineering'
 import type { Page, PageProps } from './types';
 import { APP_VERSION } from './version';
 import { Hybrid } from './pages/Hybrid';
+import { Business } from './pages/Business';
+import { BusinessLab } from './pages/BusinessLab';
 interface NavItem {
   id: Page;
   title: string;
@@ -59,6 +63,8 @@ const navGroups: { label: string; items: NavItem[] }[] = [
       { id: 'dashboard', title: '学习概览', icon: LayoutDashboard },
       { id: 'lessons', title: '能力实验室', icon: FlaskConical, count: true },
       { id: 'hybrid', title: '技术融合', icon: Layers3 },
+      { id: 'business', title: '业务场景地图', icon: LibraryBig },
+      { id: 'businessLab', title: '业务实战', icon: BriefcaseBusiness },
     ],
   },
   {
@@ -91,11 +97,19 @@ const pageTitles = Object.fromEntries(
 ) as Record<Page, string>;
 export function App() {
   const kind = new URLSearchParams(window.location.search).get('window');
+  if (kind === 'business-chat')
+    return <DesktopApp initialPage="businessLab" initialDetail="chat" />;
   return kind && kind !== 'main' ? <MiniWindow kind={kind} /> : <DesktopApp />;
 }
-function DesktopApp() {
-  const [page, setPage] = useState<Page>('dashboard'),
-    [lessonId, setLessonId] = useState<string | undefined>(),
+function DesktopApp({
+  initialPage = 'dashboard',
+  initialDetail,
+}: {
+  initialPage?: Page;
+  initialDetail?: string;
+}) {
+  const [page, setPage] = useState<Page>(initialPage),
+    [lessonId, setLessonId] = useState<string | undefined>(initialDetail),
     [palette, setPalette] = useState(false),
     [resultOpen, setResultOpen] = useState(false),
     [viewOpen, setViewOpen] = useState(false),
@@ -179,7 +193,13 @@ function DesktopApp() {
       body = <Lessons {...props} selectedId={lessonId} />;
       break;
     case 'hybrid':
-      body = <Hybrid {...props} />;
+      body = <Hybrid {...props} technologyId={lessonId} />;
+      break;
+    case 'business':
+      body = <Business {...props} />;
+      break;
+    case 'businessLab':
+      body = <BusinessLab {...props} labId={lessonId} />;
       break;
     case 'notes':
       body = <Notes {...props} />;

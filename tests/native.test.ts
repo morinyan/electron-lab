@@ -7,6 +7,7 @@ import {
   validateLabDeepLink,
 } from '../electron/native-policy';
 import { WORKER_SOURCE } from '../electron/worker';
+import { businessReferenceSources, businessScenarios } from '../shared/business-catalog';
 
 test('external URLs allow only authenticated-free HTTPS teaching hosts', () => {
   assert.equal(
@@ -26,6 +27,18 @@ test('external URLs allow only authenticated-free HTTPS teaching hosts', () => {
     123,
   ])
     assert.throws(() => validateExternalUrl(url), String(url));
+});
+
+test('business research references open only on their explicitly allowed HTTPS hosts', () => {
+  const urls = new Set([
+    ...businessReferenceSources.map((source) => source.url),
+    ...businessScenarios.flatMap((scenario) => scenario.examples.map((example) => example.url)),
+  ]);
+  for (const value of urls) {
+    const url = new URL(value);
+    assert.equal(validateExternalUrl(value).href, url.href);
+    assert.throws(() => validateExternalUrl('https://' + url.hostname + '.evil.example/'));
+  }
 });
 
 test('global shortcut validation accepts modifier separators and rejects naked or malformed keys', () => {

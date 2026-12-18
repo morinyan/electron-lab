@@ -1,0 +1,340 @@
+.business-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 24px;
+}
+.business-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 17px;
+}
+.business-summary svg {
+  color: var(--accent-deep);
+}
+.business-summary strong {
+  font-size: 23px;
+  font-weight: 500;
+}
+.business-summary span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.business-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.business-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-right: auto;
+}
+.business-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.business-tabs button.active {
+  background: var(--soft-accent);
+  color: var(--text);
+}
+.business-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.business-filters label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 200px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--muted);
+}
+.business-filters input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 11px 0;
+  outline: none;
+  font: inherit;
+  font-size: 12px;
+}
+.business-filters select {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 11px;
+  max-width: 240px;
+}
+.business-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+  margin-bottom: 18px;
+}
+.business-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.business-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 780px;
+  text-align: left;
+}
+.business-table th {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 13px 15px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.business-table td {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  vertical-align: top;
+  line-height: 1.8;
+}
+.business-table tr:last-child td {
+  border-bottom: 0;
+}
+.business-table tbody tr:hover {
+  background: var(--soft-accent);
+}
+.business-title-button {
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.business-title-button:hover {
+  color: var(--accent-deep);
+}
+.business-table td > p {
+  margin-top: 5px;
+  color: var(--muted);
+  max-width: 380px;
+  font-size: 10px;
+}
+.business-table small {
+  color: var(--muted);
+}
+.business-cell-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 260px;
+}
+.business-row-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 125px;
+}
+.business-row-actions .button {
+  padding: 7px 9px;
+  font-size: 10px;
+}
+.business-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 16px 0 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.business-pagination > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.business-detail h2 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 10px 0;
+}
+.business-detail h3 {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 23px 0 12px;
+}
+.business-detail p,
+.business-detail li {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+.business-detail ul,
+.business-detail ol {
+  padding-left: 21px;
+}
+.business-detail li {
+  margin-bottom: 6px;
+}
+.business-detail .business-cell-tags {
+  max-width: none;
+}
+.business-detail-links {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.business-detail-links button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.business-detail code {
+  display: inline-block;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  margin: 0 5px 5px 0;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.business-matrix-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 15px;
+}
+.business-matrix-controls label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 10px;
+  color: var(--muted);
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.business-matrix th:first-child,
+.business-matrix td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--panel);
+  min-width: 220px;
+}
+.business-matrix th:first-child {
+  background: var(--bg);
+  z-index: 2;
+}
+.business-matrix td:not(:first-child),
+.business-matrix th:not(:first-child) {
+  text-align: center;
+  min-width: 108px;
+}
+.business-matrix td button {
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+}
+.business-role-core {
+  background: var(--soft-accent);
+  color: var(--accent-deep);
+}
+.business-role-support {
+  background: var(--bg);
+  color: var(--muted);
+}
+.business-role-advanced {
+  background: #d9a58a18;
+  color: #b48970;
+}
+.business-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.business-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 23px;
+}
+.business-lab-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 17px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.business-lab-card h3 {
+  font-size: 13px;
+  font-weight: 500;
+}
+.business-lab-card p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.business-lab-card .button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+@media (max-width: 1120px) {
+  .business-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .business-lab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .business-lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .business-summary > div {
+    padding: 12px;
+  }
+}
