@@ -37,7 +37,7 @@
 
 Moving a web interface to the desktop introduces process boundaries, native windows, system integration, local persistence, permissions, recovery, installers and upgrades. Electron Lab puts those concerns in one usable application: run an experiment, inspect its result and source, then extend a focused example.
 
-**[Version 1.2.0](https://github.com/morinyan/electron-lab/releases/tag/v1.2.0) adds the Chinese and US company desktop product library**, combining four learning entry points with the original local workspace and release/update workflow:
+**[Version 1.2.0](https://github.com/morinyan/electron-lab/releases/tag/v1.2.0) is now publicly available as the latest stable release**, adding the Chinese and US company desktop product library and combining four learning entry points with the original local workspace and release/update workflow:
 
 | Entry point           | Contents                                                                                  | What you learn                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -47,6 +47,8 @@ Moving a web interface to the desktop introduces process boundaries, native wind
 | Company products      | **113 company groups, 278 product records, 263 sources**                                  | How do real product features, platforms and technical evidence relate to these labs?    |
 
 The **company desktop product library** is included in v1.2.0, covering Chinese and US businesses and linking their product needs to the classroom. Browse, filter, compare and export records in the application, or read the complete [research tables](docs/DESKTOP_PRODUCTS.md) directly in the repository.
+
+This version passed **122 Node tests and 27 real Electron tests**, with successful three-platform GitHub CI and installer builds for all five targets. The public release contains 22 attachments; 21 signed subjects and 20 checksum entries were checked, and the checksum list and release manifest passed official `gh attestation verify`. See [Verification](docs/VERIFICATION.md) for dated evidence and platform scope.
 
 The application exposes **143 allowlisted main-process actions**, including **19 business actions**. Renderer-side Canvas, media, game, WASM and GPU examples also show features that can run without additional privileged IPC. Business research includes **34 primary documentation sources**.
 
@@ -463,7 +465,7 @@ An optional valid `updateFeed` selects generic updates; clearing it restores Git
 
 Fork maintainers should change repository/homepage/bugs, relevant links and build configuration, then rebuild so release policy and updater use their repository. Keep publication credentials out of clients/forks.
 
-Historical verification of the public macOS arm64 applications passed a real **v1.0.1 → v1.1.0** exercise: the old application found the GitHub release, and the new application retained notes, tasks, settings, progress, favorites and the dark theme. The downloaded v1.1.0 ASAR app also passed business/hybrid execution and restart checks. Two v1.0.2 checks stopped with a GitHub network timeout and remain recorded as failed checks. See [Verification](docs/VERIFICATION.md) for v1.2.0 public-package and upgrade results, dated evidence and the limits of OS installation validation.
+The verified public macOS arm64 applications passed a real **v1.1.0 → v1.2.0** exercise: the old application discovered the GitHub release, and the new application retained notes, tasks, settings, progress, favorites and the dark theme. The downloaded v1.2.0 ASAR app also passed company product library, business/hybrid execution and restart checks. Historical v1.0.1 → v1.1.0 success and two v1.0.2 network timeouts remain recorded. See [Verification](docs/VERIFICATION.md) for dated evidence and the limits of OS installation validation.
 
 ## Configuration, data and privacy
 

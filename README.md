@@ -21,7 +21,7 @@ Electron Lab 是一个可操作、可读源码、可构建安装包的开源 Ele
 
 项目使用 **Electron 45.8.1、React 19、TypeScript、Vite / electron-vite、electron-builder 和 electron-updater**。桌面能力由主进程管理，React 通过隔离 preload 调用明确的能力契约；应用本身就是完整的工程示例。
 
-**[v1.2.0](https://github.com/morinyan/electron-lab/releases/tag/v1.2.0) 在技术融合与业务实战基础上加入中美企业桌面产品库。** 安装包以 [GitHub 最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 为准；`main` 可能包含尚未发行的后续改动。版本变化见 [CHANGELOG](CHANGELOG.md)，实际验证和平台范围见 [VERIFICATION](docs/VERIFICATION.md)。
+**[v1.2.0](https://github.com/morinyan/electron-lab/releases/tag/v1.2.0) 已公开发布并设为最新稳定版，在技术融合与业务实战基础上加入中美企业桌面产品库。** 安装包从 [GitHub 最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 下载；`main` 可能包含尚未发行的后续改动。版本变化见 [CHANGELOG](CHANGELOG.md)，实际验证和平台范围见 [VERIFICATION](docs/VERIFICATION.md)。
 
 | 学习入口            | 当前内容                                             | 你能学到什么                                                     |
 | ------------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
@@ -32,6 +32,8 @@ Electron Lab 是一个可操作、可读源码、可构建安装包的开源 Ele
 | 完整客户端工程      | **143 个开放主进程动作，其中业务动作 19 个**         | 安全 IPC、资源生命周期、本地持久化、测试、打包、发行与升级       |
 
 v1.2.0 包含企业产品库，可在侧栏查阅、筛选、比较和导出资料，也可以直接阅读仓库中的 [完整企业与产品数据表](docs/DESKTOP_PRODUCTS.md)。
+
+本版源码通过 **122 项 Node 测试和 27 项真实 Electron 测试**，GitHub 的三平台 CI 与五目标安装包构建全部成功。公开发行包含 22 个附件，21 个签名对象和 20 条摘要记录已核对，校验清单与发行清单通过官方 `gh attestation verify`；详细证据见 [验证记录](docs/VERIFICATION.md)。
 
 适合已经掌握 JavaScript / TypeScript 和基础前端开发，希望系统学习 Electron 的开发者；也适合有桌面项目经验、想对照补齐系统能力或不同业务实现方式的人。阅读 UI 源码需要基本 React 知识，原生扩展和多语言路线可按兴趣逐步学习。
 
@@ -486,7 +488,7 @@ macOS 手动更新时先完全退出应用，将新版 `.app` 替换到原来位
 
 跨版本实测方式、数据核对与平台人工验收见 [UPGRADE_TEST](docs/UPGRADE_TEST.md)，源码中的更新策略见 [update-policy.ts](electron/update-policy.ts)。
 
-历史验证中，macOS arm64 使用验签通过的公开应用完成 **v1.0.1 → v1.1.0**：真实更新发现新版，启动新版后笔记、任务、设置、进度、收藏和主题全部保留。公开 v1.1.0 的 ASAR 业务与技术实验、数据跨重启检查也通过。v1.0.2 的复测遇到 GitHub 请求超时，已保留失败记录；本次 v1.2.0 的公开包、升级及各平台实际安装结果见 [验证记录](docs/VERIFICATION.md)。
+本次在 macOS arm64 使用两份已验签的公开应用完成 **v1.1.0 → v1.2.0**：旧版实际发现 GitHub 新版，启动新版后笔记、任务、设置、进度、收藏和深色主题全部保留。公开 v1.2.0 的 ASAR 企业产品库、业务与技术实验、数据跨重启检查也通过。历史的 v1.0.1 → v1.1.0 通过与 v1.0.2 请求超时记录继续保留；详细证据和各平台实际安装范围见 [验证记录](docs/VERIFICATION.md)。
 
 ## 配置、本地数据与隐私
 

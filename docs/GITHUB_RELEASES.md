@@ -4,7 +4,15 @@
 
 ## v1.2.0 功能发行
 
-本次发行将中美企业桌面产品研究纳入 v1.2.0：113 个企业分组、278 条产品记录、263 条来源，提供企业与产品表、检索、筛选、比较、原生 CSV / JSON 导出和业务场景跳转。安装包继续通过下述五目标构建、摘要校验、GitHub OIDC / Sigstore 来源签名、逐资产验签和草稿流程生成。公开版本与实际验证见 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 和 [VERIFICATION](VERIFICATION.md)。
+**[v1.2.0](https://github.com/morinyan/electron-lab/releases/tag/v1.2.0) 已于 2026-12-18 公开并设为最新稳定版**，将中美企业桌面产品研究纳入客户端：113 个企业分组、278 条产品记录、263 条来源，提供企业与产品表、检索、筛选、比较、原生 CSV / JSON 导出和业务场景跳转。
+
+- 来源为 [66261fd](https://github.com/morinyan/electron-lab/commit/66261fd5162eb5999e2bb27992008f8a1e1da0ac)，稳定标签与 main 历史一致。
+- [发布前 CI](https://github.com/morinyan/electron-lab/actions/runs/50246093225) 的四个作业与 [正式发行工作流](https://github.com/morinyan/electron-lab/actions/runs/50246431031) 的十个作业全部成功，五目标安装包、摘要、更新元数据和逐资产来源验签通过。
+- [来源签名 83322066](https://github.com/morinyan/electron-lab/attestations/83322066) 覆盖 21 个最终资产；Release 共 22 个附件。本机另行核对完整元数据与八份小资产的实际摘要，摘要清单与发行清单通过官方 CLI 密码学验签。
+
+下载使用 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest)，公开包运行、实际升级和平台范围见 [VERIFICATION](VERIFICATION.md)。后续验证文档不会移动已公开标签或替换已签署附件。
+
+公开 v1.2.0 macOS arm64 ZIP 已独立完成 SHA256、更新元数据 SHA512、官方来源签名、压缩包与解包代码完整性检查；**1.1.0 → 1.2.0** 的真实更新发现和本地数据保留也已通过。测试使用独立工作区，不修改用户日常安装；系统首次运行及 Windows / Linux 实际自动安装仍按平台分别验收。
 
 ## v1.1.0 发行历史
 
@@ -37,7 +45,7 @@ v1.0.2 公开后，也已用已验签的 macOS arm64 发行包完成 1.0.1 → 1
 
 ## 体验升级：1.1.0 → 1.2.0
 
-新版公开后，已经安装 v1.1.0、v1.0.2 或 v1.0.1 的使用者可以从“发布与更新”检查 v1.2.0，核对目标版本、GitHub 来源与对应架构。下载以 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 为准。
+已经安装 v1.1.0、v1.0.2 或 v1.0.1 的使用者可以从“发布与更新”检查已公开的 v1.2.0，核对目标版本、GitHub 来源与对应架构。下载以 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 为准。
 
 - **macOS**：检查发现新版后点击“到 Release 下载更新”，下载并验证同架构 DMG / ZIP，完全退出应用，将新版 `.app` 替换到原来位置，再启动确认 1.2.0 和本地工作区。默认 ad hoc 包使用这个手动升级流程。
 - **Windows NSIS**：确认下载，等待校验完成，再确认“安装并重启”；重启后从应用检查实际版本和已保存数据。

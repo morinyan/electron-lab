@@ -1,5 +1,25 @@
 # 交付验证记录
 
+## v1.2.0 公开发行与来源验证
+
+2026-12-18 15:30:26（Asia/Shanghai），[v1.2.0](https://github.com/morinyan/electron-lab/releases/tag/v1.2.0) 已公开并设为最新稳定版。GitHub releases/latest 实际返回 tag_name=v1.2.0、draft=false、prerelease=false 和 **22 个完整附件**。稳定标签指向 [66261fd5162eb5999e2bb27992008f8a1e1da0ac](https://github.com/morinyan/electron-lab/commit/66261fd5162eb5999e2bb27992008f8a1e1da0ac)，该来源已经进入 main。
+
+- [发布前 CI 50246093225](https://github.com/morinyan/electron-lab/actions/runs/50246093225) 的四个作业全部成功：Windows、macOS、Linux 检查与目录包，以及 27 项真实 Electron 回归。
+- [正式发行工作流 50246431031](https://github.com/morinyan/electron-lab/actions/runs/50246431031) 的十个作业全部成功：版本校验、五目标安装包、聚合、签名、逐资产验签和草稿上传。9 份安装文件涵盖 macOS arm64 / x64 DMG 与 ZIP、Windows x64 NSIS、Linux x64 / arm64 AppImage 与 DEB。
+- [GitHub attestation 83322066](https://github.com/morinyan/electron-lab/attestations/83322066) 与 [Rekor 透明日志](https://search.sigstore.dev?logIndex=4460413646) 为 21 个最终资产提供来源签名，绑定本仓库、package.yml、refs/tags/v1.2.0、固定来源提交和 GitHub Hosted Runner。所有对象在云端分别通过真实 `gh attestation verify`。
+- 本机独立下载 8 份小资产：SHA256SUMS.txt、release-manifest.json、RELEASE_NOTES.md、四份更新 YAML 和 provenance.sigstore.json。22 个 API 资产、五目标清单、21 项签名声明、20 条摘要记录一致；8 份实际文件大小与 SHA256 均与 GitHub 资产摘要一致，四份 YAML 的版本、架构、安装文件与 API 大小正确。
+- SHA256SUMS.txt 与 release-manifest.json 还在本机通过真实 `gh attestation verify`，固定仓库、发行工作流、版本标签、完整来源与 Hosted Runner，均退出 0。仅解析 bundle 的元数据核对与这项密码学验证分别记录。
+
+草稿在 API 中使用 GitHub 内部的 untagged URL，本机先严格核对同一仓库、统一内部 token、正式 tag_name 和签名标签，才执行公开发布；公开后再次核对正式 v1.2.0 Release 与全部下载 URL。结果在 .runtime/published/v1.2.0/draft-metadata-verification.json、public-metadata-verification.json 和 release.json。发行说明与摘要、签名、安装附件均保持原始已校验字节；main 后续验证文档不会改动稳定标签或公开资产。
+
+公开 macOS arm64 ZIP 已完整下载，实际大小 **123,263,869 字节**，SHA256 为 `9c42041fd60b022af39305aabd0eb49a2156829f6f5744c306844b1d9a0f069b`，与已验签的 SHA256SUMS.txt 和 GitHub 资产摘要一致。其 SHA512 与文件大小也匹配 latest-mac.yml；ZIP 使用官方 `gh attestation verify` 完成仓库、工作流、标签和完整源码验签，`unzip -tq` 与解包应用的 `codesign --verify --deep --strict` 均退出 0。下载工具只接受正确的 HTTPS 来源与 GitHub CDN，严格检查 Range 206、Content-Range、总长度和摘要，完成后才生成最终 ZIP。
+
+2026-12-18 15:33:36–15:33:50，公开 v1.2.0 的独立解包应用实际完成 `npm run test:package -- --app ... --output .runtime/published/v1.2.0/public-package-acceptance.json`，退出 0：真实版本为 1.2.0、app.isPackaged=true、代码加载自公开包内 ASAR。企业目录 **113 / 278 / 263 / 41**、随包完整文档、Slack 历史技术范围、产品比较和即时通信场景导航全部通过；业务目录 42 / 130 / 466 / 10、矩阵 5 / 8、报价与编辑历史、书签跨重启、诊断、一次审批执行、笔记、SQLite、C++ 独立 PID、主 / 渲染端 WASM、真实更新配置和 Fuses 也全部通过。自有应用退出并删除临时 profile，截图保存在 .runtime/published/v1.2.0/screenshots/。
+
+2026-12-18 15:33:39–15:33:42，在 macOS arm64 使用两份已验签的公开应用完成 **1.1.0 → 1.2.0** 真实复测：`npm run test:upgrade` 退出 0，upgrade.json 的 ok=true。旧版真实 `update.check` 返回 available / github / stable / manual，目标为 1.2.0，Release 与 arm64 ZIP 地址正确；关闭旧版后用同一独立 userData 启动新版，版本、PID、ASAR 和架构核对一致，全部旧笔记、任务、设置、学习进度、收藏与深色主题保留。两个自有进程正常退出，临时 profile 删除成功，JSON、前后工作区和截图保存在 .runtime/published/upgrade-1.1.0-to-1.2.0/。
+
+以上升级通过分别启动两份独立解包应用验证手动替换兼容性，没有修改日常安装、/Applications 或系统安全策略。它不单独证明浏览器 quarantine 下的 Gatekeeper 首次运行、macOS 自动安装、钥匙串 / Cookie 身份，也不能替代 Windows / Linux 设备上的实际首次安装与自动升级验证。
+
 ## 2026-12-18：v1.2.0 发行准备
 
 v1.2.0 将中美企业桌面产品研究纳入安装包，包含 113 个企业分组、278 条产品、263 条来源，以及检索、比较、导出和业务场景导航。package.json、package-lock.json 顶层与根包版本均为 1.2.0，稳定 v1.2.0 标签参数校验通过；中英文 README、变更记录、发行与升级指南同步更新。
