@@ -1,5 +1,34 @@
 # 交付验证记录
 
+## v1.1.0 公开发行与来源验证
+
+2026-12-18，[v1.1.0](https://github.com/morinyan/electron-lab/releases/tag/v1.1.0) 已公开并设为最新稳定版。GitHub releases/latest 实际返回 tag_name=v1.1.0、draft=false、prerelease=false 与 22 个完整附件。来源提交为 [26b14d99205a24212691efc149c37c9ab5296f68](https://github.com/morinyan/electron-lab/commit/26b14d99205a24212691efc149c37c9ab5296f68)，稳定标签和 main 历史一致。
+
+- [发布前 CI 50230053647](https://github.com/morinyan/electron-lab/actions/runs/50230053647) 四个作业全部成功：Windows、macOS、Linux 检查和目录包，以及 26 项真实 Electron 回归。
+- [发行工作流 50230488777](https://github.com/morinyan/electron-lab/actions/runs/50230488777) 十个作业全部成功：macOS arm64 / x64、Windows x64、Linux x64 / arm64 安装包，聚合、来源签名、逐资产官方验签和草稿上传。
+- [GitHub attestation 83282817](https://github.com/morinyan/electron-lab/attestations/83282817) 和 [Rekor 透明日志](https://search.sigstore.dev?logIndex=4458670499) 绑定 21 个最终资产及同一来源；bundle 加入后 Release 总计 22 个附件。
+- 本机独立下载 SHA256SUMS.txt、release-manifest.json、RELEASE_NOTES.md、四份更新 YAML 与 provenance.sigstore.json。五个目标、20 条校验记录、21 个签名对象与公开资产集合一致；七个小文件的实际 SHA256 均与签名对象相同。
+- SHA256SUMS.txt 和 release-manifest.json 通过真实 gh attestation verify，固定仓库、package.yml、refs/tags/v1.1.0、完整来源提交与 GitHub Hosted Runner。初次 sandbox 验签未能初始化 Sigstore 信任根，允许 CLI 正常初始化后两份文件都退出 0；没有跳过来源或摘要验证。
+
+发行说明从当前 CHANGELOG 生成，包含本版技术、业务和文档变化、版本化源码与文档链接，以及九份安装文件的下载表。公开资产与稳定标签保持原样，main 的后续文档记录不会替换已签署附件。
+
+2026-12-18 13:28（Asia/Shanghai），使用已验证的公开 v1.0.1 macOS arm64 应用在独立临时 profile 实际检查新版，脚本退出 0：currentVersion=1.0.1、version=1.1.0、mode=real、source=github、status=available、installMode=manual；Release 地址与 arm64 ZIP 正确，canDownload / canInstall=false，界面显示“发现新版本”和“到 Release 下载更新”。自有进程正常退出，临时 profile 已删除，证据在 .runtime/published/v1.0.1-found-v1.1.0.json / .png。这项检查没有修改用户日常安装，也不单独证明新版安装已完成。
+
+公开 v1.1.0 macOS arm64 ZIP 已完整下载，大小为 122563680 字节，实际 SHA256 为 d16001b8a4f397ee30a12e498d771217cbd285de178870cc999ab933fc038001，与已验签的 SHA256SUMS.txt 和 GitHub 资产摘要一致。ZIP 通过真实 gh attestation verify 与 unzip -tq，独立解包的应用通过 codesign --verify --deep --strict。常规单文件下载曾超时，未完成文件已保留为 .incomplete-gh；分段下载严格验证 206 / Content-Range、总长和摘要，完整文件才用于验收。
+
+2026-12-18 13:32，已验签的公开 v1.1.0 应用从项目外实际启动，完整公开包验收退出 0：版本、ASAR、42 / 130 / 466 / 10 目录统计、三表和矩阵 5 / 8 边界、报价重算与保存、编辑历史、书签、诊断终端和审批工作流全部通过；原有笔记、SQLite、C++ 独立 Utility 进程、主 / 渲染进程 WASM、安全 Fuses 和真实更新配置继续通过。business.json 和 workspace.json 跨重启保留，自有进程退出并删除临时 profile。结果在 .runtime/published/v1.1.0/public-package-verification.json，截图为 .runtime/screenshots/public-1.1.0-*.png。
+
+2026-12-18 13:33:38–13:33:41，在 macOS arm64 完成两份已验签的公开应用 **1.0.1 → 1.1.0** 真实复测，npm run test:upgrade 退出 0、upgrade.json 的 ok=true：
+
+- 实际运行版本依次为 1.0.1 和 1.1.0，自有 PID、ASAR 来源、架构和同一独立 userData 均核对一致。
+- 旧版真实 GitHub 更新检查发现 1.1.0，报告 available / manual，匹配 Release 与 arm64 ZIP。
+- 关闭旧版后启动新版，全部旧笔记、任务、设置、完成课程与收藏保留，深色主题实际恢复。
+- 两个自有进程正常退出，临时 profile 已删除；JSON、前后工作区及截图保存在 .runtime/published/upgrade-1.0.1-to-1.1.0/。
+
+本次默认的 1.0.2 → 1.1.0 复测曾两次在旧版 GitHub 请求中超时并报告 This operation was aborted，脚本返回失败，未进入新版启动阶段。首次和重试证据保留在 .runtime/published/upgrade-1.0.2-to-1.1.0/ 及对应 -retry/ 目录；不把网络失败计为升级通过，也不能据此判断本地数据不兼容。v1.0.1 的上述真实升级已通过。
+
+跨版本脚本从两份独立解包应用目录启动，验证手动替换兼容性，没有修改用户日常安装或 /Applications，也没有验证浏览器 quarantine 下的 Gatekeeper 首次运行、macOS 自动安装、钥匙串 / Cookie 身份或 Windows / Linux 实际安装升级。源码、CI 构建、公开包运行与系统安装的结论分别保留。
+
 ## 2026-12-18：v1.1.0 文档与发行准备
 
 本次版本把 70 项 Electron 课程、15 条技术融合路线、42 个业务场景和十个实战纳入同一发行。中英文 README 按安装、学习、开发、打包、更新与贡献重整；专题导航、桥接代码和升级示例同步更新。正式云端构建与公开资产的证据在完成后单独记录。

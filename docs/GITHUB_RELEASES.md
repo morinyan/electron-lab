@@ -4,7 +4,16 @@
 
 ## 当前发行与历史证据
 
-v1.1.0 将技术融合、业务场景地图、十个代表实战和新版中英文 README 纳入同一次功能发行。下载入口为 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest)，具体变更见 [CHANGELOG](../CHANGELOG.md)。只有完整构建、逐资产来源验签和草稿检查完成后才公开该版本。下列 v1.0.x 信息保留为有日期的历史证据。
+[v1.1.0](https://github.com/morinyan/electron-lab/releases/tag/v1.1.0) 已于 2026-12-18 公开并设为最新稳定版，将技术融合、业务场景地图、十个代表实战和新版中英文 README 纳入同一次功能发行。下载入口为 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest)，具体变更见 [CHANGELOG](../CHANGELOG.md)。下列 v1.0.x 信息保留为有日期的历史证据。
+
+- 来源提交：[26b14d9](https://github.com/morinyan/electron-lab/commit/26b14d99205a24212691efc149c37c9ab5296f68)，已进入 main。
+- [发布前 CI 50230053647](https://github.com/morinyan/electron-lab/actions/runs/50230053647) 四个作业成功，包括 114 项核心测试与 26 项真实 Electron 回归。
+- [正式发行 50230488777](https://github.com/morinyan/electron-lab/actions/runs/50230488777) 十个作业成功，覆盖五目标安装包、聚合、签名、逐资产验签和草稿上传。
+- [来源签名 83282817](https://github.com/morinyan/electron-lab/attestations/83282817) 覆盖 21 个最终资产，Release 共 22 个附件。本机独立下载的校验清单、发行清单、说明与四份 YAML 与签名对象摘要一致，前两项使用官方 gh 完成密码学验签。
+
+公开下载、系统首次安装和各平台升级的验证范围分别见 [VERIFICATION](VERIFICATION.md)。
+
+本次公开 macOS arm64 ZIP 已独立摘要和来源验签，解包应用代码完整性与 ASAR 功能验收通过；1.0.1 → 1.1.0 真实更新检查和数据保留也通过。1.0.2 的两次网络请求超时保留为失败记录，Windows / Linux 的实际安装与自动更新仍需对应环境验证。
 
 [PR #1](https://github.com/morinyan/electron-lab/pull/1) 已合并到 main。2026-12-17 核查时，[v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0)、[v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 与 [v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 均为已公开的稳定 Release，GitHub latest 指向 v1.0.2。v1.0.2 的源码提交为 a0e4beb0fd314dbfef97290f70588dee7b77710a，该提交已进入 main 历史。
 
@@ -24,7 +33,7 @@ v1.0.2 公开后，也已用已验签的 macOS arm64 发行包完成 1.0.1 → 1
 
 ## 体验升级：1.0.2 → 1.1.0
 
-已经安装 v1.0.2 或 v1.0.1 的使用者，可以在 v1.1.0 公开后从“发布与更新”检查新版，核对目标版本、GitHub 来源与对应架构。下载以 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 为准。
+已经安装 v1.0.2 或 v1.0.1 的使用者，现在可以从“发布与更新”检查 v1.1.0，核对目标版本、GitHub 来源与对应架构。下载以 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 为准。
 
 - **macOS**：检查发现新版后点击“到 Release 下载更新”，下载并验证同架构 DMG / ZIP，完全退出应用，将新版 `.app` 替换到原来位置，再启动确认 1.1.0 和本地工作区。默认 ad hoc 包使用这个手动升级流程。
 - **Windows NSIS**：确认下载，等待校验完成，再确认“安装并重启”；重启后从应用检查实际版本和已保存数据。

@@ -36,7 +36,7 @@
 
 Moving a web interface to the desktop introduces process boundaries, native windows, system integration, local persistence, permissions, recovery, installers and upgrades. Electron Lab puts those concerns in one usable application: run an experiment, inspect its result and source, then extend a focused example.
 
-**Version 1.1.0** combines three learning entry points with the original local workspace and release/update workflow:
+**[Version 1.1.0](https://github.com/morinyan/electron-lab/releases/tag/v1.1.0) is publicly available**, combining three learning entry points with the original local workspace and release/update workflow:
 
 | Entry point           | Contents                                                                                  | What you learn                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -411,6 +411,8 @@ Startup checking is **off by default**. Check, download and installation are sep
 An optional valid `updateFeed` selects generic updates; clearing it restores GitHub. `update:server` is a loopback feed for local teaching assets, not public hosting. [Upgrade testing](docs/UPGRADE_TEST.md) explains two-version macOS validation and platform acceptance.
 
 Fork maintainers should change repository/homepage/bugs, relevant links and build configuration, then rebuild so release policy and updater use their repository. Keep publication credentials out of clients/forks.
+
+The verified public macOS arm64 applications passed a real **v1.0.1 → v1.1.0** exercise: the old application found the GitHub release, and the new application retained notes, tasks, settings, progress, favorites and the dark theme. The downloaded v1.1.0 ASAR app also passed business/hybrid execution and restart checks. Two v1.0.2 checks stopped with a GitHub network timeout and remain recorded as failed checks. See [Verification](docs/VERIFICATION.md) for evidence and the limits of OS installation validation.
 
 ## Configuration, data and privacy
 

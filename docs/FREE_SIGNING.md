@@ -6,7 +6,9 @@
 
 ## 当前版本与公开发行证据
 
-v1.1.0 继续使用相同的免费构建来源证明与默认平台安装方式。查看 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 的安装文件、清单和 provenance.sigstore.json；本次具体构建与验签结果见 [验证记录](VERIFICATION.md)。下列 v1.0.x 核查保留为历史记录，每个版本使用各自的文件和证明。
+[v1.1.0](https://github.com/morinyan/electron-lab/releases/tag/v1.1.0) 已于 2026-12-18 公开，继续使用相同的免费构建来源证明与默认平台安装方式。[正式发行工作流](https://github.com/morinyan/electron-lab/actions/runs/50230488777) 十个作业全部成功，[来源签名 83282817](https://github.com/morinyan/electron-lab/attestations/83282817) 覆盖 21 个资产，另附 bundle 共 22 个附件。
+
+本机独立下载了该版校验清单、发行清单、说明、四份更新 YAML 和 provenance.sigstore.json，核对五目标与所有签名对象集合；SHA256SUMS.txt 和 release-manifest.json 均通过真实官方 gh attestation verify，固定 package.yml、refs/tags/v1.1.0、完整来源提交 26b14d99205a24212691efc149c37c9ab5296f68 及 GitHub Hosted Runner。查看 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 的安装文件；具体安装与升级范围见 [验证记录](VERIFICATION.md)。下列 v1.0.x 核查保留为历史记录，每个版本使用各自的文件和证明。
 
 2026-12-17 核查时，[v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0)、[v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 与 [v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 已公开发布，latest 为 v1.0.2，对应代码已合并到 main。三个版本的五目标安装包构建、sign 与 verify-signatures 均在 GitHub 实际成功，来源签名已经生成，不是教学模拟。
 
@@ -75,7 +77,7 @@ gh attestation verify './Electron-Lab-1.1.0-mac-arm64.dmg' \
   --bundle ./provenance.sigstore.json \
   --signer-workflow morinyan/electron-lab/.github/workflows/package.yml \
   --source-ref refs/tags/v1.1.0 \
-  --source-digest a0e4beb0fd314dbfef97290f70588dee7b77710a \
+  --source-digest 26b14d99205a24212691efc149c37c9ab5296f68 \
   --deny-self-hosted-runners
 ```
 
@@ -83,7 +85,7 @@ gh attestation verify './Electron-Lab-1.1.0-mac-arm64.dmg' \
 
 `--repo` 限制仓库；`--signer-workflow` 限制实际签名工作流；`--source-ref` 限制 OIDC 身份对应的 Git 引用；`--deny-self-hosted-runners` 要求 GitHub 托管 runner。默认 OIDC issuer 是 `https://token.actions.githubusercontent.com`，默认声明类型是 `https://slsa.dev/provenance/v1`。需要固定到具体源码版本时，可再提供可信来源的完整提交 SHA 作为 `--source-digest`。
 
-**手动主分支发行与 tag 触发有不同的 OIDC 身份。** 如果工作流从 `main` 手动执行，再检出某个已存在的 tag，OIDC 的 `source-ref` 仍是 `refs/heads/main`，不能把示例中的 `refs/tags/v1.0.2` 直接用于该证明。此时固定主分支工作流的实际运行提交，并另外核对发行清单中的源码提交及 tag。检出另一个提交不会改变 GitHub 颁发的身份。三个公开版本均由稳定 tag 推送触发，可以直接固定到各自 tag。
+**手动主分支发行与 tag 触发有不同的 OIDC 身份。** 如果工作流从 `main` 手动执行，再检出某个已存在的 tag，OIDC 的 `source-ref` 仍是 `refs/heads/main`，不能把示例中的 `refs/tags/v1.1.0` 直接用于该证明。此时固定主分支工作流的实际运行提交，并另外核对发行清单中的源码提交及 tag。检出另一个提交不会改变 GitHub 颁发的身份。历史公开版本和本次 v1.1.0 均由稳定 tag 推送触发，验签应固定各自的 tag 与完整来源提交。
 
 不要只确认命令退出成功就忽略仓库、签名工作流和版本。验证失败时应重新核查来源、文件和所选发行流程；不要改成忽略身份或跳过摘要检查。应用内的默认更新校验由 `electron-updater` 完成，这份 CLI 证明属于独立发行验证，不能冒充已接入客户端的签名更新清单功能。
 

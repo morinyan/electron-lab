@@ -21,7 +21,7 @@ Electron Lab 是一个可操作、可读源码、可构建安装包的开源 Ele
 
 项目使用 **Electron 45.8.1、React 19、TypeScript、Vite / electron-vite、electron-builder 和 electron-updater**。桌面能力由主进程管理，React 通过隔离 preload 调用明确的能力契约；应用本身就是完整的工程示例。
 
-**v1.1.0 汇集技术融合与业务实战，是本次发行版本。** 安装包以 [GitHub 已公开的最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 为准；`main` 可能包含尚未发行的后续改动。版本变化见 [CHANGELOG](CHANGELOG.md)，实际验证和平台范围见 [VERIFICATION](docs/VERIFICATION.md)。
+**[v1.1.0](https://github.com/morinyan/electron-lab/releases/tag/v1.1.0) 已公开发布，汇集技术融合与业务实战。** 安装包以 [GitHub 最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 为准；`main` 可能包含尚未发行的后续改动。版本变化见 [CHANGELOG](CHANGELOG.md)，实际验证和平台范围见 [VERIFICATION](docs/VERIFICATION.md)。
 
 | 学习入口            | 当前内容                                             | 你能学到什么                                                     |
 | ------------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
@@ -436,7 +436,7 @@ Fork 发布时，需要修改 `package.json` 的 `repository / homepage / bugs`�
 
 真实更新流程：**检查版本 → 判断平台安装能力 → 确认下载 → 校验文件 → 单独确认安装 → 重启核对版本和数据**。macOS 默认 ad hoc 包在平台能力判断后进入 Release 手动下载 / 替换路径；Windows NSIS 和真实 Linux AppImage 使用适配的安装链；DEB 由系统包管理器安装。
 
-已安装 v1.0.1 / v1.0.2 的使用者可以在“发布与更新”检查新版本；v1.1.0 公开后，应核对目标版本、GitHub 来源和架构。升级前导出工作区备份，升级后确认笔记、任务、课程进度、收藏、主题与设置，新增业务数据保存在独立文件中。
+已安装 v1.0.1 / v1.0.2 的使用者现在可以在“发布与更新”检查 **v1.1.0**，核对目标版本、GitHub 来源和架构。升级前导出工作区备份，升级后确认笔记、任务、课程进度、收藏、主题与设置，新增业务数据保存在独立文件中。
 
 macOS 手动更新时先完全退出应用，将新版 `.app` 替换到原来位置，再启动核对。保留应用身份与 `userData` 路径是数据兼容的关键；正常替换应用不会把保存数据放进安装目录。使用正式 Developer ID 签名版自动更新需要受支持、稳定的旧版 / 新版签名基线与实际升级验证。
 
@@ -445,6 +445,8 @@ macOS 手动更新时先完全退出应用，将新版 `.app` 替换到原来位
 需要学习自定义 feed 时运行 `npm run update:server`，在设置中填写 `http://127.0.0.1:8848/`；服务只提供受控发行资产，支持 GET / HEAD / Range。清空自定义地址恢复默认 GitHub 源。协议、路径、取消、摘要失败和网络中断均有验证分支。
 
 跨版本实测方式、数据核对与平台人工验收见 [UPGRADE_TEST](docs/UPGRADE_TEST.md)，源码中的更新策略见 [update-policy.ts](electron/update-policy.ts)。
+
+本次已在 macOS arm64 使用验签通过的公开应用完成 **v1.0.1 → v1.1.0**：真实更新发现新版，启动新版后笔记、任务、设置、进度、收藏和主题全部保留。公开 v1.1.0 的 ASAR 业务与技术实验、数据跨重启检查也通过。v1.0.2 的复测遇到 GitHub 请求超时，已保留失败记录；各平台实际安装及系统信任边界见 [验证记录](docs/VERIFICATION.md)。
 
 ## 配置、本地数据与隐私
 
