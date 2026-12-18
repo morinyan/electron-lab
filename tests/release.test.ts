@@ -327,6 +327,30 @@ test('release aggregation preserves both macOS architectures and Linux arm64 cha
     }
     const output = path.join(root, 'assets');
     const sourceRef = 'a'.repeat(40);
+    await writeFile(
+      path.join(root, 'CHANGELOG.md'),
+      [
+        '# Changes',
+        '',
+        '## Unreleased',
+        '- Future feature that must not enter this release.',
+        '```markdown',
+        '## 1.2.3 — example heading inside a code fence',
+        '```',
+        '',
+        '## 1.2.3 — Current classroom',
+        '',
+        '### Business and technology labs',
+        '- Real current-version feature for learners.',
+        '```markdown',
+        '## 1.0.0 — literal example inside current notes',
+        '```',
+        '',
+        '## 1.2.2 — Previous version',
+        '- Older feature that must not enter this release.',
+        '',
+      ].join('\n'),
+    );
     const manifest = await collectRelease({
       root,
       directory: incoming,
@@ -352,6 +376,29 @@ test('release aggregation preserves both macOS architectures and Linux arm64 cha
       checksums.includes((await shaFile(path.join(output, 'latest-mac.yml'))) + '  latest-mac.yml'),
     );
     assert.ok(checksums.includes('release-manifest.json'));
+    const notes = await readFile(path.join(output, 'RELEASE_NOTES.md'), 'utf8');
+    assert.ok(notes.includes('### Business and technology labs'));
+    assert.ok(notes.includes('- Real current-version feature for learners.'));
+    assert.ok(!notes.includes('Future feature that must not enter'));
+    assert.ok(!notes.includes('Older feature that must not enter'));
+    assert.ok(notes.includes('## 1.0.0 — literal example inside current notes'));
+    assert.ok(notes.includes('https://github.com/example/electron-lab/blob/v1.2.3/README.md'));
+    assert.ok(
+      notes.includes(
+        'https://github.com/example/electron-lab/blob/v1.2.3/docs/BUSINESS_SCENARIOS.md',
+      ),
+    );
+    assert.ok(notes.includes('https://github.com/example/electron-lab/commit/' + sourceRef));
+    assert.ok(
+      notes.includes(
+        'https://github.com/example/electron-lab/releases/download/v1.2.3/Electron-Lab-1.2.3-win-x64.exe',
+      ),
+    );
+    assert.ok(
+      checksums.includes(
+        (await shaFile(path.join(output, 'RELEASE_NOTES.md'))) + '  RELEASE_NOTES.md',
+      ),
+    );
     const missing = path.join(root, 'missing');
     await mkdir(missing);
     await assert.rejects(
@@ -362,6 +409,33 @@ test('release aggregation preserves both macOS architectures and Linux arm64 cha
         targets,
       }),
       /Every requested/,
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+test('release aggregation refuses missing, empty or duplicate current changelog entries', async () => {
+  const root = await fixture();
+  try {
+    const directory = path.join(root, 'incoming');
+    await mkdir(directory);
+    const malformed = [
+      '## Unreleased\n- Future.\n\n## 1.2.2\n- Previous.\n',
+      '## 1.2.3\n\n## 1.2.2\n- Previous.\n',
+      '## 1.2.3\n- First.\n\n## [1.2.3]\n- Duplicate.\n',
+      '## 1.2.30\n- Different version.\n',
+    ];
+    for (const changelog of malformed) {
+      await writeFile(path.join(root, 'CHANGELOG.md'), changelog);
+      await assert.rejects(
+        collectRelease({ root, directory, output: path.join(root, 'output') }),
+        /CHANGELOG.md must contain exactly one nonempty release section for 1.2.3/,
+      );
+    }
+    await writeFile(path.join(root, 'CHANGELOG.md'), '## [1.2.3] — Current\n\n- Ready.\n');
+    await assert.rejects(
+      collectRelease({ root, directory, output: path.join(root, 'output') }),
+      /Every requested platform/,
     );
   } finally {
     await rm(root, { recursive: true, force: true });

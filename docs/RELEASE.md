@@ -6,6 +6,8 @@
 
 ```sh
 npm ci
+npm run electron:install
+npm run hybrid:prepare
 npm run check
 npm run build
 npm run icons
@@ -23,7 +25,9 @@ macOS 默认 ad hoc 包可以手动安装和替换；Windows NSIS 与真实 Linu
 2. review 并合并代码后，推送完全匹配的稳定 vX.Y.Z tag，或手动选择已有 tag 运行安装包工作流。
 3. 等待 macOS arm64 / x64、Windows x64、Linux x64 / arm64 全部完成。
 4. 检查 Release 草稿中的安装文件、更新元数据、release-manifest 和 SHA256SUMS。
-5. 下载测试后手动 Publish release。客户端不会读取草稿或默认选择预发布版本。
+5. 下载测试并验证来源签名后 Publish release；也可使用 gh release edit v1.1.0 --repo morinyan/electron-lab --draft=false --latest。客户端不会读取草稿或默认选择预发布版本。
+
+本次功能版本为 v1.1.0，包含技术融合、业务场景地图与十个实战。RELEASE_NOTES.md 从 CHANGELOG 的当前版本生成，连同安装器表、文档链接和来源提交纳入最终签名资产。后续发行使用更高版本，不移动已公开标签、不替换已发布附件。
 
 当前应用的默认更新源是公开 GitHub Releases，不需要客户端 token。自定义 feed 是可选教学能力；清空设置中的地址即可恢复默认源。
 

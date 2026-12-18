@@ -17,10 +17,13 @@ git clone https://github.com/morinyan/electron-lab.git
 cd electron-lab
 npm ci
 npm run electron:install
+npm run hybrid:prepare
 npm run dev
 ```
 
 默认开发数据位于 .runtime/，不会进入版本控制。需要隔离实验数据时，用 ELECTRON_LAB_DATA_DIR 指定新的目录；不要用真实工作资料测试破坏性操作。
+
+hybrid:prepare 编译 WebAssembly 和当前平台的 C++ Node-API 教学模块；需要对应系统的 C/C++ 工具链。Python、FFmpeg 和 Ollama 属于可选本机条件，贡献纯界面或文档改动时不要求安装这些运行时。工具链、架构及功能范围见 [技术融合指南](docs/HYBRID_TECHNOLOGIES.md)。
 
 ## 提交一个改动
 
@@ -46,6 +49,8 @@ npm run format:check
 每项课程应包含适用场景、原理、步骤、核心代码、常见问题、练习与官方来源。声明可交互能力时，入口必须调用真实实现；模拟流程要明确标注；涉及硬件或外部服务时要注明条件。
 
 代码示例要与项目使用的 Electron 版本一致，并注明代码运行于主进程、preload、渲染进程还是 Utility 进程。更新课程后，同时检查能力矩阵和相关文档。
+
+新增业务场景或功能时，更新 shared/business-catalog.ts 和 [业务地图](docs/BUSINESS_SCENARIOS.md)，保持稳定 ID、关系、课程和源码引用一致。代表实验应提供可操作的业务流程、正常与失败分支、实现范围和资源清理。新增融合技术时同步 src/data/hybrid.ts 与相关教学文档，按实际运行时标明 bundled、optional 或 guide。
 
 ## 跨平台与发布
 

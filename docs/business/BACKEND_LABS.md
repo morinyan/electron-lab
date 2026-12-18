@@ -2,7 +2,7 @@
 
 业务实验把同一套 Electron 能力放进不同产品场景：表格需要数据保存与并发冲突，编辑器需要版本历史，日历需要标准文件和提醒，聊天需要窗口身份与回执，诊断终端需要受限子进程，学习工作流需要计划、确认和一次执行。应用中的画板、媒体、游戏等实验由渲染进程实现，可与本页的后端能力对照学习。
 
-本页对应已实现的主进程服务。所有示例都通过现有 `window.lab` 安全桥接调用；浏览器预览不能代替 Electron 原生能力验证。
+本页对应已实现的主进程服务。所有示例都通过现有 `window.electronLab` 安全桥接调用；浏览器预览不能代替 Electron 原生能力验证。
 
 ## 1. 阅读顺序与代码入口
 
@@ -41,11 +41,11 @@
 界面读取 `business.get` 后，把当前对象的 `revision` 作为 `expectedRevision` 保存；发生冲突时重新读取并让用户决定如何合并。表格和编辑器的版本独立于整个文件的版本，避免保存一个书签也让文档编辑产生冲突。
 
 ```ts
-const current = await window.lab.invoke<BusinessState>('business.get');
+const current = await window.electronLab.invoke<BusinessState>('business.get');
 if (!current.ok || !current.data) throw new Error(current.error);
 const cells = structuredClone(current.data.sheet.cells);
 cells[1][1] = '5';
-const saved = await window.lab.invoke('business.sheet.save', {
+const saved = await window.electronLab.invoke('business.sheet.save', {
   cells,
   expectedRevision: current.data.sheet.revision,
 });
@@ -59,14 +59,14 @@ if (!saved.ok) console.error(saved.error); // 显示给用户，保留未保存�
 `business.calendar.save` 接受 `{ id?, title, start, end, description?, expectedRevision? }`。开始、结束时间必须带时区且有效；服务归一化为 UTC，并要求结束时间晚于开始时间。新日程由主进程生成 ID 和稳定 UID；修改日程保留 UID 并增加版本号。已删除日程不能被迟到的保存重新创建。
 
 ```ts
-const created = await window.lab.invoke<BusinessCalendarEvent>('business.calendar.save', {
+const created = await window.electronLab.invoke<BusinessCalendarEvent>('business.calendar.save', {
   title: 'Electron 学习计划',
   start: new Date('2027-01-01T09:00:00+08:00').toISOString(),
   end: new Date('2027-01-01T10:00:00+08:00').toISOString(),
   description: '练习本地保存、UTC 时间和标准日历导出。',
 });
 if (created.ok && created.data) {
-  await window.lab.invoke('business.calendar.export', { ids: [created.data.id] });
+  await window.electronLab.invoke('business.calendar.export', { ids: [created.data.id] });
 }
 ```
 
@@ -91,16 +91,16 @@ if (created.ok && created.data) {
 同一角色最多由一个活动窗口加入，每个窗口只能绑定一个角色。身份从受信任的 `event.sender.id` 查询，发送参数不能自行指定 `from` 或 `ownerId`。
 
 ```ts
-await window.lab.invoke('business.chat.join', { peer: 'alice' });
+await window.electronLab.invoke('business.chat.join', { peer: 'alice' });
 const outgoing = { clientId: crypto.randomUUID(), to: 'bob', text: '你好，Bob' };
-const sent = await window.lab.invoke<BusinessMessage>('business.chat.send', outgoing);
+const sent = await window.electronLab.invoke<BusinessMessage>('business.chat.send', outgoing);
 // 如果需要重试，复用 outgoing.clientId 与原内容，不重新生成 ID。
 
-const off = window.lab.onEvent((event) => {
+const off = window.electronLab.onEvent((event) => {
   if (event.topic !== 'business:chat') return;
   const data = event.data as BusinessChatEvent;
   if (data.kind === 'message' && data.message?.to === 'bob') {
-    void window.lab.invoke('business.chat.ack', {
+    void window.electronLab.invoke('business.chat.ack', {
       id: data.message.id,
       status: 'delivered',
     });
@@ -135,11 +135,11 @@ const off = window.lab.onEvent((event) => {
 真正的子进程使用 `spawn`、`shell: false`，每个输出流最多 32 KB，运行最多 3 秒。每个窗口同时最多一个诊断任务，应用最多四个。`business:terminal` 事件携带任务 ID；`business.terminal.cancel { jobId? }` 只取消当前窗口的任务，关闭窗口和退出应用也会中止它。
 
 ```ts
-const output = await window.lab.invoke<BusinessTerminalResult>('business.terminal.run', {
+const output = await window.electronLab.invoke<BusinessTerminalResult>('business.terminal.run', {
   command: 'list-workspace',
 });
 if (output.ok) console.log(output.data?.stdout);
-await window.lab.invoke('business.terminal.cancel'); // 无 ID 时只取消本窗口当前任务
+await window.electronLab.invoke('business.terminal.cancel'); // 无 ID 时只取消本窗口当前任务
 ```
 
 这个实验称为“受限诊断终端”。交互 shell、PTY、自由文件管理和电脑清理没有被开放。打包后也不依赖 `process.execPath -e` 当作 Node；应用已关闭 RunAsNode fuse，应使用独立运行程序或 Electron 提供的专用进程能力。
@@ -151,11 +151,11 @@ await window.lab.invoke('business.terminal.cancel'); // 无 ID 时只取消本�
 `business.agent.run { planId, approve: true }` 只能执行服务器生成的有效计划，不能传入自定义工具、正文或操作。计划只能执行一次；再次执行或取消后执行都会失败。创建笔记使用原有 `ctx.mutateWorkspace` 和笔记校验，不替换整个工作区，所以不会覆盖同时发生的其他笔记编辑。
 
 ```ts
-const result = await window.lab.invoke<BusinessAgentPlan>('business.agent.plan');
+const result = await window.electronLab.invoke<BusinessAgentPlan>('business.agent.plan');
 if (result.ok && result.data) {
   // 先展示 result.data.steps、noteTitle、noteBody。
   // 下面的动作由用户点击“确认创建笔记”触发。
-  await window.lab.invoke('business.agent.run', { planId: result.data.id, approve: true });
+  await window.electronLab.invoke('business.agent.run', { planId: result.data.id, approve: true });
 }
 ```
 

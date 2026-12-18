@@ -4,7 +4,9 @@
 
 **构建证明可以认证安装文件来自指定仓库和工作流，但不会让操作系统把发布者视为 Apple Developer ID 或 Windows Authenticode 可信发布者。** GitHub 下载、应用更新和操作系统放行是不同步骤，完整安装限制见 [SIGNING](SIGNING.md)。
 
-## 已完成的公开发行
+## 当前版本与公开发行证据
+
+v1.1.0 继续使用相同的免费构建来源证明与默认平台安装方式。查看 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 的安装文件、清单和 provenance.sigstore.json；本次具体构建与验签结果见 [验证记录](VERIFICATION.md)。下列 v1.0.x 核查保留为历史记录，每个版本使用各自的文件和证明。
 
 2026-12-17 核查时，[v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0)、[v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 与 [v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 已公开发布，latest 为 v1.0.2，对应代码已合并到 main。三个版本的五目标安装包构建、sign 与 verify-signatures 均在 GitHub 实际成功，来源签名已经生成，不是教学模拟。
 
@@ -61,18 +63,18 @@ Sigstore 使用临时密钥、短期证书和透明日志，本项目无需维�
 
 ## 下载后验证
 
-在 [最新稳定版 v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 下载当前平台安装文件、`SHA256SUMS.txt` 和 `provenance.sigstore.json`。下面使用已公开 v1.0.2 的真实 macOS arm64 文件名；选择其他版本时应同时更换文件、bundle 和所验证的版本引用。
+在 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 下载当前平台安装文件、`SHA256SUMS.txt` 和 `provenance.sigstore.json`。下面使用 v1.1.0 的 macOS arm64 文件名；选择其他版本时应同时更换文件、bundle 和所验证的版本引用。
 
 先检查下载内容与发行清单一致。下载全部清单中的文件时，在 Linux 使用 `sha256sum -c SHA256SUMS.txt`，在 macOS 使用 `shasum -a 256 -c SHA256SUMS.txt`；只下载单个平台时，检查对应行即可，其他未下载文件的缺失不等于本文件摘要不符。
 
 使用支持 attestation 的 GitHub CLI 验证下载文件的签名来源：
 
 ```sh
-gh attestation verify './Electron-Lab-1.0.2-mac-arm64.dmg' \
+gh attestation verify './Electron-Lab-1.1.0-mac-arm64.dmg' \
   --repo morinyan/electron-lab \
   --bundle ./provenance.sigstore.json \
   --signer-workflow morinyan/electron-lab/.github/workflows/package.yml \
-  --source-ref refs/tags/v1.0.2 \
+  --source-ref refs/tags/v1.1.0 \
   --source-digest a0e4beb0fd314dbfef97290f70588dee7b77710a \
   --deny-self-hosted-runners
 ```

@@ -1,4 +1,5 @@
 import { defaultWorkspace, type LabBridge, type Note, type Workspace } from '../shared/contracts';
+import { APP_VERSION } from './version';
 const KEY = 'electron-lab-browser-preview-v1';
 function previewWorkspace(): Workspace {
   try {
@@ -56,7 +57,7 @@ const preview: LabBridge = {
         ok: true,
         data: {
           name: 'Electron Lab',
-          version: '1.0.0',
+          version: APP_VERSION,
           platform: 'browser',
           mode: '浏览器学习预览；原生能力需要通过 npm run dev 启动桌面客户端。',
         } as T,

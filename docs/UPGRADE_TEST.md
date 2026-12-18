@@ -1,6 +1,6 @@
 # 安装与跨版本升级验证
 
-本指南验证从公开 GitHub Release 安装后，客户端能发现新版并保留本地工作区。默认示例是 **1.0.1 → 1.0.2**，两个版本均已公开。安装包必须匹配系统与处理器架构；先阅读 [免费签名与发行证明](FREE_SIGNING.md)，核对来源证明和下载文件的摘要。
+本指南验证从公开 GitHub Release 安装后，客户端能发现新版并保留本地工作区。默认示例是 **1.0.2 → 1.1.0**；执行前确认两者均为公开稳定 Release，草稿不参与默认更新。安装包必须匹配系统与处理器架构；先阅读 [免费签名与发行证明](FREE_SIGNING.md)，核对来源证明和下载文件的摘要。
 
 GitHub 构建证明不会替代 Developer ID、公证或 Authenticode。各平台首次安装的系统提示、权限和限制见 [SIGNING](SIGNING.md)。测试记录应分别写清：下载来源已验证、首次安装是否成功、更新检查是否成功、是否安装了新版、哪些本地数据得以保留。
 
@@ -14,19 +14,19 @@ GitHub 构建证明不会替代 Developer ID、公证或 Authenticode。各平�
 
 - 使用 macOS，按仓库说明安装 Node.js 与 npm 依赖。
 - 旧版和目标新版都已成为公开的稳定 Release；草稿或预发布不满足条件。
-- 分别下载并验证两个版本的同架构 ZIP，解包到两个独立目录，例如 `/private/tmp/electron-lab-downloads/v1.0.1/Electron Lab.app` 与 `/private/tmp/electron-lab-downloads/v1.0.2/Electron Lab.app`。
+- 分别下载并验证两个版本的同架构 ZIP，解包到两个独立目录，例如 `/private/tmp/electron-lab-downloads/v1.0.2/Electron Lab.app` 与 `/private/tmp/electron-lab-downloads/v1.1.0/Electron Lab.app`。
 - 已按照系统允许的正常流程处理首次运行提示。不关闭 Gatekeeper、不全局移除 quarantine，不把系统阻止记成测试成功。
 
 在仓库目录运行：
 
 ```sh
 npm run test:upgrade -- \
-  --old-app '/private/tmp/electron-lab-downloads/v1.0.1/Electron Lab.app' \
-  --new-app '/private/tmp/electron-lab-downloads/v1.0.2/Electron Lab.app' \
-  --output .runtime/upgrade-1.0.1-to-1.0.2
+  --old-app '/private/tmp/electron-lab-downloads/v1.0.2/Electron Lab.app' \
+  --new-app '/private/tmp/electron-lab-downloads/v1.1.0/Electron Lab.app' \
+  --output .runtime/upgrade-1.0.2-to-1.1.0
 ```
 
-`--old-app` 和 `--new-app` 必须是绝对路径，指向已验证的 `.app`。`--from` 默认 `1.0.1`，`--to` 默认 `1.0.2`；测试其它稳定版本时可显式传入，目标版本必须更高。历史 1.0.0 → 1.0.1 复测可加 `--from 1.0.0 --to 1.0.1`。`--output` 是证据目录，默认在 `.runtime` 中创建带时间戳的新目录；重复运行应换新目录，脚本不会覆盖已有的 `upgrade.json`。
+`--old-app` 和 `--new-app` 必须是绝对路径，指向已验证的 `.app`。`--from` 默认 `1.0.2`，`--to` 默认 `1.1.0`；测试其它稳定版本时可显式传入，目标版本必须更高。从使用者已安装的 v1.0.1 验证可加 `--from 1.0.1`，历史复测则传对应的两个版本。`--output` 是证据目录，默认在 `.runtime` 中创建带时间戳的新目录；重复运行应换新目录，脚本不会覆盖已有的 `upgrade.json`。
 
 脚本进行以下验证：
 

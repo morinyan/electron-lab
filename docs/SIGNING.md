@@ -8,6 +8,8 @@
 
 ## 已公开的版本与实际签名
 
+v1.1.0 沿用本页的默认安装与更新方式，下载入口为 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest)。本次发行的来源提交、五目标构建和验签结果见 [验证记录](VERIFICATION.md)。下列 v1.0.x 信息是有日期的历史证据；每个版本应验证自己的安装文件与 provenance bundle。
+
 2026-12-17 已核查 [v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0)、[v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 与 [v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 均为公开稳定版本，latest 指向 v1.0.2。对应源码已合并到 main，三个标签的五目标安装包构建、聚合及签名验证工作流均成功；完整运行链接见 [GITHUB_RELEASES](GITHUB_RELEASES.md)。
 
 v1.0.2 的源码提交是 a0e4beb0fd314dbfef97290f70588dee7b77710a。[发行工作流 50032985222](https://github.com/morinyan/electron-lab/actions/runs/50032985222) 的十个作业及 [main CI 50032922538](https://github.com/morinyan/electron-lab/actions/runs/50032922538) 的四个作业均成功。

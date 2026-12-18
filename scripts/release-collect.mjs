@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { dump, load, JSON_SCHEMA } from 'js-yaml';
+import { dump } from 'js-yaml';
 import {
   RELEASE_TARGETS,
   installerNames,
@@ -10,6 +10,44 @@ import {
   shaFile,
 } from './release-policy.mjs';
 import { validateMetadata } from './verify-release.mjs';
+
+async function releaseChanges(root, version) {
+  let changelog;
+  try {
+    changelog = await readFile(path.join(root, 'CHANGELOG.md'), 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+  const versionHeading = new RegExp(
+    '^##[ \t]+(?:\\[v?' +
+      version.replaceAll('.', '\\.') +
+      '\\]|v?' +
+      version.replaceAll('.', '\\.') +
+      ')(?:[ \t]|$)',
+  );
+  const sections = [];
+  let current, fence;
+  for (const line of changelog.replace(/\r\n/g, '\n').split('\n')) {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (marker && (!fence || (marker[1][0] === fence[0] && marker[1].length >= fence.length))) {
+      fence = fence ? undefined : marker[1];
+      if (current) current.push(line);
+      continue;
+    }
+    if (!fence && /^##[ \t]+/.test(line)) {
+      current = versionHeading.test(line) ? [] : undefined;
+      if (current) sections.push(current);
+      continue;
+    }
+    if (current) current.push(line);
+  }
+  if (sections.length !== 1 || !sections[0].join('\n').trim())
+    throw new Error(
+      'CHANGELOG.md must contain exactly one nonempty release section for ' + version + '.',
+    );
+  return sections[0].join('\n').trim().split('\n');
+}
 
 export function mergeMetadata(infos, version) {
   if (!infos.length || infos.some((info) => info.version !== version))
@@ -53,6 +91,7 @@ export async function collectRelease({
     throw new Error('Release source ref must be a full commit SHA.');
   const project = await readProject(root),
     destination = path.resolve(output);
+  const changes = await releaseChanges(root, project.version);
   if (
     destination === path.parse(destination).root ||
     destination === path.resolve(root) ||
@@ -186,24 +225,73 @@ export async function collectRelease({
     JSON.stringify(manifest, null, 2) + String.fromCharCode(10),
   );
   outputNames.add('release-manifest.json');
+  const repositoryUrl =
+    'https://github.com/' + project.repository.owner + '/' + project.repository.repo;
+  const tag = 'v' + project.version;
+  const sourceUrl = repositoryUrl + '/tree/' + tag;
+  const documentUrl = (filename) => repositoryUrl + '/blob/' + tag + '/' + filename;
+  const platformNames = { mac: 'macOS', win: 'Windows', linux: 'Linux' };
   const lines = [
     '# Electron Lab v' + project.version,
     '',
-    'A desktop classroom for learning Electron.',
+    '通过 Electron 能力、技术融合与业务场景学习桌面客户端开发。',
+    'A desktop classroom for learning through Electron capabilities, technology integrations and product scenarios.',
     '',
-    '## Installers',
+    '**源码 / Source:** [' +
+      tag +
+      '](' +
+      sourceUrl +
+      ')' +
+      (sourceRef ? ' · [' + sourceRef + '](' + repositoryUrl + '/commit/' + sourceRef + ')' : ''),
     '',
+    ...(changes.length ? ['## 本版更新 / What changed', '', ...changes, ''] : []),
+    '## 学习与使用 / Learning and usage',
+    '',
+    '- [完整中文 README](' +
+      documentUrl('README.md') +
+      ') · [English README](' +
+      documentUrl('README.en.md') +
+      ')',
+    '- [Electron 能力矩阵](' +
+      documentUrl('docs/CAPABILITIES.md') +
+      ') · [技术融合教学](' +
+      documentUrl('docs/HYBRID_TECHNOLOGIES.md') +
+      ') · [业务场景、三张表与代表实战](' +
+      documentUrl('docs/BUSINESS_SCENARIOS.md') +
+      ')',
+    '- [发行与更新指南](' +
+      documentUrl('docs/GITHUB_RELEASES.md') +
+      ') · [变更记录](' +
+      documentUrl('CHANGELOG.md') +
+      ')',
+    '',
+    '## 安装包 / Installers',
+    '',
+    '| 系统 / Platform | 架构 / Architecture | 安装文件 / Files |',
+    '| --- | --- | --- |',
     ...manifest.targets.map(
       (target) =>
-        '- ' +
-        target.platform +
-        '/' +
+        '| ' +
+        platformNames[target.platform] +
+        ' | ' +
         target.arch +
-        ': ' +
-        target.files.filter((name) => !name.endsWith('.blockmap')).join(', '),
+        ' | ' +
+        target.files
+          .filter((name) => !name.endsWith('.blockmap'))
+          .map(
+            (name) =>
+              '[' + name + '](' + repositoryUrl + '/releases/download/' + tag + '/' + name + ')',
+          )
+          .join('<br>') +
+        ' |',
     ),
     '',
-    '## Signing and updates',
+    '## 安装、签名与升级 / Installation, signing and updates',
+    '',
+    '- 从安装包列表选择与系统及处理器匹配的文件；GitHub 自动生成的 Source code 压缩包是源码。升级后检查关于页面中的真实版本和原有本地数据。',
+    '- macOS 默认 ad hoc 包检查 GitHub 新版本后，打开 Release 下载同架构 DMG / ZIP；完全退出应用，将新版 .app 替换到原位置，再启动。',
+    '- Windows NSIS 与真实 Linux AppImage 分别确认下载、等待校验，再确认安装并重启。DEB 使用下载后安装或系统包管理器升级。',
+    '- 升级前导出本地工作区备份。报价、编辑历史、书签、日程和本机消息使用独立 business.json；笔记、任务和学习进度继续使用 workspace.json。',
     '',
     '- Stable GitHub releases include a free GitHub OIDC / Sigstore build-provenance signature covering installers, update metadata, release notes, manifests and checksums. Download provenance.sigstore.json and verify the repository, package.yml workflow, source tag and file digest with gh attestation verify. This does not replace operating-system code-signing certificates.',
     manifest.targets.some(
@@ -213,9 +301,15 @@ export async function collectRelease({
       : '- macOS builds use an ad hoc signature without Apple notarization: Gatekeeper may require explicit approval. They check GitHub Releases and use manual replacement; they do not silently install unsigned updates.',
     '- Windows builds use a per-user NSIS installer without a signing certificate. SmartScreen or organization policy may block them.',
     '- Linux AppImage supports in-app updates; deb packages use manual/package-manager upgrades.',
-    '- Read docs/FREE_SIGNING.md and docs/SIGNING.md before installing. Verify provenance.sigstore.json and SHA256SUMS.txt and keep a backup of your notes.',
+    '- Read the [free provenance-signing guide](' +
+      documentUrl('docs/FREE_SIGNING.md') +
+      ') and [platform installation guide](' +
+      documentUrl('docs/SIGNING.md') +
+      '). Verify provenance.sigstore.json and SHA256SUMS.txt.',
     '',
-    'Installers and update metadata are included for all five requested platform/architecture targets. Review the checksums, provenance bundle and platform installation guidance before use.',
+    'Installers and update metadata are included for all ' +
+      manifest.targets.length +
+      ' requested platform/architecture targets. Review the checksums, provenance bundle and platform installation guidance before use.',
   ];
   await writeFile(
     path.join(destination, 'RELEASE_NOTES.md'),

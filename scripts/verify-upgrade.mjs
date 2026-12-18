@@ -21,9 +21,9 @@ import { chromium } from '@playwright/test';
 import semver from 'semver';
 
 const help = String.raw`Usage: node scripts/verify-upgrade.mjs \
-  --old-app '/absolute/path/v1.0.1/Electron Lab.app' \
-  --new-app '/absolute/path/v1.0.2/Electron Lab.app' \
-  [--from 1.0.1] [--to 1.0.2] [--output .runtime/upgrade-evidence]
+  --old-app '/absolute/path/v1.0.2/Electron Lab.app' \
+  --new-app '/absolute/path/v1.1.0/Electron Lab.app' \
+  [--from 1.0.2] [--to 1.1.0] [--output .runtime/upgrade-evidence]
 
 Run only on macOS, after verifying both downloaded Release archives.
 The target version must already be a public stable GitHub Release.
@@ -39,8 +39,8 @@ export function parseOptions(args) {
     options: {
       'old-app': { type: 'string' },
       'new-app': { type: 'string' },
-      from: { type: 'string', default: '1.0.1' },
-      to: { type: 'string', default: '1.0.2' },
+      from: { type: 'string', default: '1.0.2' },
+      to: { type: 'string', default: '1.1.0' },
       output: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },

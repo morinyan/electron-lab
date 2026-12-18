@@ -2,7 +2,9 @@
 
 本项目使用公开 GitHub Releases 作为默认更新源。仓库身份由 package.json 的 repository 字段派生，构建时写入 release-policy.json，发布配置和客户端读取同一份 owner/repo。默认身份是 morinyan/electron-lab。Fork 后先改 package.json 的 repository、homepage、bugs，再重新构建；不要把私有仓库访问令牌放进客户端。
 
-## 当前交付范围
+## 当前发行与历史证据
+
+v1.1.0 将技术融合、业务场景地图、十个代表实战和新版中英文 README 纳入同一次功能发行。下载入口为 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest)，具体变更见 [CHANGELOG](../CHANGELOG.md)。只有完整构建、逐资产来源验签和草稿检查完成后才公开该版本。下列 v1.0.x 信息保留为有日期的历史证据。
 
 [PR #1](https://github.com/morinyan/electron-lab/pull/1) 已合并到 main。2026-12-17 核查时，[v1.0.0](https://github.com/morinyan/electron-lab/releases/tag/v1.0.0)、[v1.0.1](https://github.com/morinyan/electron-lab/releases/tag/v1.0.1) 与 [v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 均为已公开的稳定 Release，GitHub latest 指向 v1.0.2。v1.0.2 的源码提交为 a0e4beb0fd314dbfef97290f70588dee7b77710a，该提交已进入 main 历史。
 
@@ -20,15 +22,15 @@
 
 v1.0.2 公开后，也已用已验签的 macOS arm64 发行包完成 1.0.1 → 1.0.2 复测：旧版实际发现真实 GitHub 新版，启动新版后笔记、任务、设置、进度、收藏与主题保留，脚本退出码为 0。测试使用独立工作区，验证手动替换兼容性，不代表 Gatekeeper 首次安装或各平台自动安装已经通过。
 
-## 体验升级：1.0.1 → 1.0.2
+## 体验升级：1.0.2 → 1.1.0
 
-已经安装 v1.0.1 的使用者可以在“发布与更新”点击“检查真实更新”，确认目标版本为 1.0.2、GitHub 来源与对应架构。也可从 [最新稳定版 v1.0.2](https://github.com/morinyan/electron-lab/releases/tag/v1.0.2) 获取安装文件。
+已经安装 v1.0.2 或 v1.0.1 的使用者，可以在 v1.1.0 公开后从“发布与更新”检查新版，核对目标版本、GitHub 来源与对应架构。下载以 [最新稳定 Release](https://github.com/morinyan/electron-lab/releases/latest) 为准。
 
-- **macOS**：检查发现新版后点击“到 Release 下载更新”，下载并验证同架构 DMG / ZIP，完全退出应用，将新版 `.app` 替换到原来位置，再启动确认 1.0.2 和本地工作区。默认 ad hoc 包使用这个手动升级流程。
+- **macOS**：检查发现新版后点击“到 Release 下载更新”，下载并验证同架构 DMG / ZIP，完全退出应用，将新版 `.app` 替换到原来位置，再启动确认 1.1.0 和本地工作区。默认 ad hoc 包使用这个手动升级流程。
 - **Windows NSIS**：确认下载，等待校验完成，再确认“安装并重启”；重启后从应用检查实际版本和已保存数据。
 - **Linux AppImage**：从真实且可写的旧版 AppImage 启动，确认下载与校验，再确认安装；重启核对版本和数据。DEB 继续使用系统包管理器安装新版。
 
-建议升级前导出工作区备份，并记录笔记、任务、进度、收藏和设置。现有 1.0.0 → 1.0.1 记录是历史证据；完成 1.0.1 → 1.0.2 升级后，按相同方法检查数据并记录真实结果。
+建议升级前导出工作区备份，并记录笔记、任务、进度、收藏和设置。v1.1.0 保留原 workspace.json，新增的 business.json 与 hybrid 数据独立存储。历史 v1.0.x 数据兼容性测试不会自动成为本次升级结果；使用 [升级脚本](UPGRADE_TEST.md) 验证新旧公开应用并记录证据。
 
 ## 工作流
 
@@ -68,21 +70,21 @@ sign 作业只有 contents:read、id-token:write、attestations:write，不 chec
 
 Release 附件 provenance.sigstore.json 是官方 action 输出的 JSON Sigstore bundle。它在最终资产生成并签署以后单独加入，不能把自己的 hash 写进之前签署的 SHA256SUMS.txt。bundle 本身通过签名验证；SHA256SUMS.txt 也作为独立签名 subject，能验证其覆盖的所有文件。与只核对下载页上的散列相比，这份证明还绑定了仓库和实际签名工作流身份。
 
-下载 v1.0.2 的完整 Release 后，在项目目录验证所有资产：
+下载 v1.1.0 的完整公开 Release 后，在项目目录验证所有资产：
 
 ```sh
-gh release download v1.0.2 --repo morinyan/electron-lab --dir release-assets
+gh release download v1.1.0 --repo morinyan/electron-lab --dir release-assets
 node scripts/verify-release-assets.mjs --directory release-assets --repo morinyan/electron-lab --attestation
 ```
 
 脚本要求五目标齐全，拒绝不明文件、目录和符号链接，重新计算所有 SHA256 和 metadata 的 SHA512，并对包括 SHA256SUMS.txt 在内的每个资产调用官方 gh 验证。默认采用 manifest 的版本标签和构建源 SHA。只检查一个下载文件也可以：
 
 ```sh
-gh attestation verify Electron-Lab-1.0.2-win-x64.exe \
+gh attestation verify Electron-Lab-1.1.0-win-x64.exe \
   --repo morinyan/electron-lab \
   --bundle provenance.sigstore.json \
   --signer-workflow morinyan/electron-lab/.github/workflows/package.yml \
-  --source-ref refs/tags/v1.0.2 --deny-self-hosted-runners
+  --source-ref refs/tags/v1.1.0 --deny-self-hosted-runners
 ```
 
 由 tag 推送触发的证明绑定 refs/tags/vX.Y.Z 和标签提交，适合正式发布。手动工作流从 main 发起时，GitHub OIDC 身份绑定 refs/heads/main 与该次工作流的 main SHA，检出旧标签不会改变这个身份。验证此类重建时，显式传 --source-ref refs/heads/main --source-digest WORKFLOW_MAIN_SHA；release-manifest.json 的 sourceRef 仍记录实际构建的标签提交。正式发布优先使用标签触发，避免把两种 source 身份混淆。
@@ -101,17 +103,17 @@ gh attestation verify Electron-Lab-1.0.2-win-x64.exe \
 ## 维护者发布步骤
 
 1. 修改代码并更新 CHANGELOG.md。
-2. 使用 npm version 1.0.3 --no-git-tag-version 更新 package.json 和 lockfile，运行 npm run check、npm run build、npm run test:e2e。以下以 v1.0.3 为下一次发行示例，不要重建已经公开的版本标签。
+2. 使用 npm version X.Y.Z --no-git-tag-version 更新 package.json 和 lockfile，运行 npm run check、npm run build、npm run test:e2e。新增兼容功能使用 minor，修复使用 patch；不兼容改动需要单独评估 major 与迁移。以下以本次 v1.1.0 为示例；版本公开后不要重建该标签，后续发行改用更高版本。
 3. 提交并 review 更改，确认 CI 通过。以下 tag 命令会实际触发云端构建，由维护者决定何时执行：
 
 ```sh
-git tag v1.0.3
-git push origin v1.0.3
+git tag -a v1.1.0 -m 'Electron Lab v1.1.0'
+git push origin v1.1.0
 ```
 
 4. 等待 Build release installers 的五份安装包、聚合、sign、verify-signatures 和 draft 作业全部通过。
 5. 检查草稿中的平台资产、latest*.yml、release-manifest.json、SHA256SUMS.txt 和 provenance.sigstore.json。下载并验证数字签名、各平台首次安装和从旧版本升级。
-6. 确认后公开 Release。客户端只选择公开稳定版本，不读取草稿，不自动降级。
+6. 确认后公开 Release。客户端只选择公开稳定版本，不读取草稿，不自动降级。草稿检查通过后可使用 gh release edit v1.1.0 --repo morinyan/electron-lab --draft=false --latest。
 
 不要手写虚假的校验值或只上传 latest.yml。先完整上传安装资产、blockmap 和校验信息，再公开版本；草稿流程可以避免用户读到不完整的更新。
 
@@ -119,6 +121,8 @@ git push origin v1.0.3
 
 ```sh
 npm ci
+npm run electron:install
+npm run hybrid:prepare
 npm run check
 npm run build
 npm run icons

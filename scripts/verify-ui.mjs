@@ -11,6 +11,14 @@ delete env.ELECTRON_RUN_AS_NODE;
 delete env.ELECTRON_RENDERER_URL;
 const app = await _electron.launch({ args: [root], cwd: root, env, timeout: 45000 });
 const errors = [];
+async function waitUntil(check, description, timeout = 12000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    if (await check()) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error('Timed out waiting for ' + description);
+}
 try {
   const page = await app.firstWindow();
   page.on('pageerror', (error) => errors.push(error.message));
@@ -47,10 +55,16 @@ try {
         String.fromCharCode(10) +
         '- 重启应用后数据仍然保留',
     );
-  await page.waitForFunction(async () => {
-    const result = await window.electronLab.invoke('workspace.get');
-    return result.ok && result.data.notes.some((note) => note.title === '我的 Electron 实验记录');
-  });
+  await waitUntil(
+    () =>
+      page.evaluate(async () => {
+        const result = await window.electronLab.invoke('workspace.get');
+        return (
+          result.ok && result.data.notes.some((note) => note.title === '我的 Electron 实验记录')
+        );
+      }),
+    'the actual note save',
+  );
   await page.getByRole('button', { name: '预览', exact: true }).click();
   await page.screenshot({ path: path.join(screenshotDir, 'notes.png') });
   await page.getByRole('button', { name: '任务清单', exact: true }).click();
@@ -66,13 +80,15 @@ try {
     throw new Error('Task completion did not persist');
   await page.getByRole('button', { name: '发布与更新', exact: true }).click();
   await page.getByRole('button', { name: '体验完整流程', exact: true }).click();
-  await page.waitForFunction(
-    async () => {
-      const result = await window.electronLab.invoke('update.status');
-      return result.data.mode === 'simulation' && result.data.status === 'downloaded';
-    },
-    undefined,
-    { timeout: 12000 },
+  await waitUntil(
+    () =>
+      page.evaluate(async () => {
+        const result = await window.electronLab.invoke('update.status');
+        return (
+          result.ok && result.data.mode === 'simulation' && result.data.status === 'downloaded'
+        );
+      }),
+    'the complete simulation',
   );
   await page.waitForFunction(
     () =>
