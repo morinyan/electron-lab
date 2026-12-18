@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -62,12 +62,14 @@ function csv(rows: unknown[][]): string {
   );
 }
 
-export function Business({ run, navigate }: PageProps) {
+export function Business({ run, navigate, scenarioId }: PageProps & { scenarioId?: string }) {
   const [tab, setTab] = useState<BusinessTab>('scenarios');
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('all');
   const [implementation, setImplementation] = useState('all');
-  const [scenarioFilter, setScenarioFilter] = useState('all');
+  const [scenarioFilter, setScenarioFilter] = useState(
+    scenarioById.has(scenarioId ?? '') ? scenarioId! : 'all',
+  );
   const [featureFilter, setFeatureFilter] = useState('all');
   const [role, setRole] = useState('all');
   const [page, setPage] = useState(1);
@@ -77,6 +79,15 @@ export function Business({ run, navigate }: PageProps) {
   const [scenario, setScenario] = useState<BusinessScenario>();
   const [exporting, setExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState('');
+  useEffect(() => {
+    if (!scenarioId || !scenarioById.has(scenarioId)) return;
+    setScenarioFilter(scenarioId);
+    setFeatureFilter('all');
+    setGroup('all');
+    setQuery('');
+    setTab('scenarios');
+    setPage(1);
+  }, [scenarioId]);
   const reset = () => setPage(1);
   const switchTab = (next: BusinessTab) => {
     setTab(next);

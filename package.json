@@ -27,6 +27,7 @@
     "test:package": "node scripts/verify-package.mjs",
     "test:upgrade": "node scripts/verify-upgrade.mjs",
     "check": "npm run typecheck && npm test",
+    "docs:products": "tsx scripts/update-desktop-products-docs.ts",
     "icons": "node scripts/generate-icons.mjs",
     "pack": "npm run hybrid:prepare && npm run build && npm run icons && electron-builder --dir",
     "dist": "npm run hybrid:prepare && npm run build && npm run icons && electron-builder --publish never",

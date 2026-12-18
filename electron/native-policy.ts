@@ -1,4 +1,5 @@
 /** Pure policy checks are separate from the Electron runtime and safe to test with Node. */
+import { desktopResearchHosts } from '../shared/desktop-products';
 const EXTERNAL_HOSTS = new Set([
   'www.electronjs.org',
   'electronjs.org',
@@ -58,6 +59,7 @@ const EXTERNAL_HOSTS = new Set([
   'argos-translate.readthedocs.io',
   'mozilla.github.io',
   'docs.clamav.net',
+  ...desktopResearchHosts,
 ]);
 const SHORTCUT_PATTERN =
   /^(?:(?:CommandOrControl|CmdOrCtrl|Command|Cmd|Control|Ctrl|Alt|Option|Shift|Super)[+]){1,4}(?:[A-Z0-9]|F(?:[1-9]|1[0-2])|Space)$/i;

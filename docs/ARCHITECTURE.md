@@ -13,6 +13,7 @@ flowchart LR
   C --> U[更新状态机]
   C -->|带时间的事件| P
   P -->|订阅与取消| R
+  D[随包的课程 / 场景 / 企业产品资料] -->|只读索引| R
   M[远程 WebContentsView] --> Q[独立会话与默认拒绝权限]
 ```
 
@@ -42,6 +43,8 @@ CPU 实验支持 node:worker_threads 和 Electron utilityProcess。任务输入�
 
 应用页面使用安全 lab://app 来源；开发模式仅信任本机 Vite 来源。主进程检查顶层 frame 与已注册窗口，再按 ACTIONS 查找服务。远程页面没有应用 preload，默认拒绝弹窗和设备权限。外部链接解析为 URL 后校验 HTTPS 与 host；教学网络请求限制来源、时间和大小。
 
+企业产品研究的外部资料沿用同一桌面打开边界：[desktopResearchHosts](../shared/desktop-products/index.ts) 从随包企业官网、产品官网和来源 URL 提取去重 host，[native-policy.ts](../electron/native-policy.ts) 将其加入现有教学白名单。校验使用精确 host 匹配，只允许 HTTPS，拒绝用户名、密码和非 443 端口；不使用通配符，也不因收到远程页面内容扩大白名单。通过校验的桌面资料链接交给外部浏览器打开；应用内部的远程网页继续遵守前述 preload 与权限隔离。
+
 崩溃实验使用独立会话与无特权静态窗口，使实验渲染进程不与主课堂共享。crashReporter 默认 uploadToServer:false；JS 错误模拟、真实渲染退出事件和 minidump 是三种不同结果。
 
 ## 学习内容与实际实现
@@ -66,6 +69,20 @@ BusinessStore 在 userData/business.json 保存 schema 1 的报价表、文本�
 本机 Alice / Bob 聊天把 sender 绑定到一个参与者，消息使用序号和 clientId 去重。未加入窗口不会从 business.get 获取正文；聊天正文与回执只定向发送给加入的窗口，不经公共事件总线广播。接收者才能确认送达 / 已读；离开、关闭和再次加入处理离线重放。它用于学习窗口通信和消息状态，远端产品还需要独立身份认证与服务端协议。
 
 日历使用稳定 UID 和 UTC 事件导出标准 ICS，包含 CRLF、文本转义和按 UTF-8 字节折行。提醒必须主动开启，只在窗口和应用本次运行期生效；编辑、删除、关闭和退出会清理计时器。诊断终端只接收四个固定只读命令，不接收 shell 文本。Agent 的固定三步计划受发送窗口、有效期和一次性审批约束，批准后通过现有笔记事务创建真实笔记，并处理取消。具体调用与失败流程见 [业务后端实验](business/BACKEND_LABS.md)。
+
+## 企业与桌面产品研究
+
+企业产品库是当前 main 源码新增的只读资料模块，**尚未进入正式 Release，v1.1.0 安装包未包含它**。[shared/desktop-products/schema.ts](../shared/desktop-products/schema.ts) 定义企业、产品、资料来源和技术声明；[china.ts](../shared/desktop-products/china.ts) 与 [us.ts](../shared/desktop-products/us.ts) 提供研究记录；[index.ts](../shared/desktop-products/index.ts) 统一创建 ID 索引、统计、筛选和导出函数。资料随应用构建加载，页面查阅使用本地数组，不扫描用户安装的软件，也不在搜索时发起在线采集。
+
+研究日期 2026-12-18 的目录包括 113 个企业分组、278 条产品、263 条来源：中国 46 / 125，美国 67 / 153。41 款产品至少有一条技术资料声明；258 条来源已读取、4 条仅为检索线索、1 条待核实。企业按开发运营主体与集团关系分组，品牌、收购与跨境说明放在企业记录；产品以平台列表合并多个系统版本，并区分独立客户端、套件组件、PWA、CLI 和历史状态。技术声明保留技术层次、证据类别、适用平台或版本范围、来源 ID，避免将某个组件或旧版本的技术推广到整个产品。
+
+[Products.tsx](../src/pages/Products.tsx) 在“企业产品库”中渲染企业覆盖表、产品表和资料详情，组合关键词、国家、企业、企业类型、领域、平台、交付形式、产品状态、技术名称、技术证据和来源读取级别筛选。分页展示当前查询，最多选择四款产品并列比较。筛选条件匹配产品中的技术声明或关联资料；列表汇总的技术证据类别与单条声明的证据保留区别，详情展示各自范围。
+
+产品的 `scenarioIds` 指向 [业务目录](../shared/business-catalog.ts) 的稳定场景 ID。产品详情导航至业务地图时传递场景 ID，[Business.tsx](../src/pages/Business.tsx) 据此选中场景和相应关系，学习者可以继续查看功能、课程、技术路线与实验。公开产品目录提供研究参考，业务目录提供需求拆分，两者不表示专业产品的所有能力已经在实验中实现。
+
+导出使用纯函数构造数据，再复用现有 `file.export` 动作、隔离 preload、发送者与参数校验以及原生保存对话框。CSV 包含全部当前筛选产品，使用 UTF-8 BOM、CRLF、引号转义和公式前缀保护；完整 JSON 包含 `schemaVersion`、研究日期、口径说明及全部企业、产品和来源，包含集团归属等独立资料。目录与 `workspace.json`、`business.json` 分开，导出不会改写用户的课程进度、笔记或实验状态。
+
+[update-desktop-products-docs.ts](../scripts/update-desktop-products-docs.ts) 通过 `npm run docs:products` 从同一数据重建统计、企业表、两国产品表与来源索引，并按项目 Prettier 配置格式化。完整字段、核查方法、离线快照和补充研究流程见 [DESKTOP_PRODUCTS](DESKTOP_PRODUCTS.md)。
 
 ## 混合技术边界
 

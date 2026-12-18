@@ -1,7 +1,7 @@
 <div align="center">
   <img src="public/logo.svg" width="80" alt="Electron Lab logo" />
   <h1>Electron Lab</h1>
-  <p>从 Electron 能力、融合技术和产品业务三个角度，学习开发、维护与发布桌面客户端。</p>
+  <p>从 Electron 能力、融合技术、产品业务和企业产品研究，学习开发、维护与发布桌面客户端。</p>
   <p>
     <a href="https://github.com/morinyan/electron-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/morinyan/electron-lab/actions/workflows/ci.yml/badge.svg" /></a>
     <a href="https://github.com/morinyan/electron-lab/releases"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/morinyan/electron-lab" /></a>
@@ -10,7 +10,7 @@
     <img alt="React and TypeScript" src="https://img.shields.io/badge/React%20%2B%20TypeScript-3178c6.svg" />
   </p>
   <p>简体中文 · <a href="README.en.md">English</a></p>
-  <p><a href="https://github.com/morinyan/electron-lab/releases/latest">下载安装包</a> · <a href="#从源码运行">从源码运行</a> · <a href="docs/README.md">文档导航</a> · <a href="docs/BUSINESS_SCENARIOS.md">业务场景与功能</a> · <a href="docs/HYBRID_TECHNOLOGIES.md">技术融合指南</a> · <a href="CONTRIBUTING.md">参与贡献</a></p>
+  <p><a href="https://github.com/morinyan/electron-lab/releases/latest">下载安装包</a> · <a href="#从源码运行">从源码运行</a> · <a href="docs/README.md">文档导航</a> · <a href="docs/BUSINESS_SCENARIOS.md">业务场景与功能</a> · <a href="docs/HYBRID_TECHNOLOGIES.md">技术融合指南</a> · <a href="docs/DESKTOP_PRODUCTS.md">企业产品研究</a> · <a href="CONTRIBUTING.md">参与贡献</a></p>
 </div>
 
 ![Electron Lab 学习工作台](docs/assets/overview.png)
@@ -28,7 +28,10 @@ Electron Lab 是一个可操作、可读源码、可构建安装包的开源 Ele
 | Electron 能力实验室 | **70 项课程、10 类能力、4 条学习路线**               | API 用途、进程边界、原理、操作、核心代码、错误与练习             |
 | 技术融合            | **15 条技术路线、7 组实际或条件实验**                | 如何把数据库、原生扩展、WASM、GPU、多语言和本地模型接入 Electron |
 | 业务场景地图与实战  | **42 个场景、130 项功能、466 条关系、10 个代表实验** | 从用户任务到功能、领域状态、技术选择与实现流程                   |
+| 中美企业桌面产品库  | **113 个企业分组、278 条产品记录、263 条资料来源**   | 比较真实产品的业务功能、平台、技术证据与本项目场景               |
 | 完整客户端工程      | **143 个开放主进程动作，其中业务动作 19 个**         | 安全 IPC、资源生命周期、本地持久化、测试、打包、发行与升级       |
+
+企业产品库已集成到当前 `main` 源码；已公开的 v1.1.0 安装包尚未包含这项后续新增内容。可以从源码启动查看应用页面，或直接阅读仓库中的 [完整企业与产品数据表](docs/DESKTOP_PRODUCTS.md)。
 
 适合已经掌握 JavaScript / TypeScript 和基础前端开发，希望系统学习 Electron 的开发者；也适合有桌面项目经验、想对照补齐系统能力或不同业务实现方式的人。阅读 UI 源码需要基本 React 知识，原生扩展和多语言路线可按兴趣逐步学习。
 
@@ -41,6 +44,7 @@ Electron Lab 是一个可操作、可读源码、可构建安装包的开源 Ele
 - [Electron 能力与学习路线](#electron-能力与学习路线)
 - [业务场景地图与十个实战](#业务场景地图与十个实战)
 - [Electron 与其他技术融合](#electron-与其他技术融合)
+- [中美企业桌面产品研究](#中美企业桌面产品研究)
 - [架构与源码阅读](#架构与源码阅读)
 - [开发命令与验证](#开发命令与验证)
 - [构建安装包与 GitHub 发行](#构建安装包与-github-发行)
@@ -98,7 +102,7 @@ npm run dev
 npm run dev:web
 ```
 
-浏览器预览适合阅读课程、三张业务表，体验表格计算、文本编辑、画板、媒体和游戏。原生文件授权、主进程业务保存、窗口通信、系统菜单、通知、日历导出和安装更新需要 Electron；页面会明确返回运行条件。
+浏览器预览适合阅读课程、三张业务表与企业产品库，检索和比较产品、打开公开来源，体验表格计算、文本编辑、画板、媒体和游戏。原生文件授权、资料文件导出、主进程业务保存、窗口通信、系统菜单、通知、日历导出和安装更新需要 Electron；页面会明确返回运行条件。
 
 ### 第一次体验建议
 
@@ -107,6 +111,7 @@ npm run dev:web
 3. 进入“业务场景地图”，选择即时通信，查看消息、队列和回执对应的功能与源码。
 4. 到“业务实战”打开 Alice / Bob 双窗口，发送、送达并标记已读。
 5. 到“技术融合”索引笔记，用同一组数字对照 C++ / WASM，再按本机条件尝试其他后端。
+6. 到“企业产品库”查找熟悉的产品，对比功能与技术证据，再跳转到对应业务场景。
 
 ## 应用页面与常用操作
 
@@ -117,6 +122,7 @@ npm run dev:web
 | 技术融合     | 15 条路线、运行条件检测、计算 / 搜索 / 媒体 / 模型实验、接入流程与错误反馈 |
 | 业务场景地图 | 三张表、详情、组合筛选、并排矩阵、CSV / JSON 导出、课程和源码跳转          |
 | 业务实战     | 十个代表场景的可操作样例、实际产出、五步教学和实现范围                     |
+| 企业产品库   | 中美企业与产品表、组合筛选、证据详情、四款比较、CSV / JSON 导出与场景联动  |
 | 学习笔记     | 创建、编辑、预览、分类、搜索、导入导出与独立窗口；本机自动保存             |
 | 任务清单     | 创建任务、完成状态与进度，保存到本机工作区                                 |
 | 文件工作台   | 原生打开 / 保存、文件授权、读取写入、文件监听、导入导出与路径反馈          |
@@ -283,6 +289,38 @@ npm run dev:web
 
 完整选型比较与七组教学见 [技术融合指南](docs/HYBRID_TECHNOLOGIES.md)，进一步阅读 [多语言 Helper](docs/hybrid/MULTILINGUAL_HELPERS.md)、[数据与媒体](docs/hybrid/DATA_AND_MEDIA.md)、[AI / WASM / GPU](docs/hybrid/AI_AND_GPU.md) 和 [设备 / 同步 / 插件](docs/hybrid/DEVICES_SYNC_PLUGINS.md)。
 
+## 中美企业桌面产品研究
+
+应用侧栏的“企业产品库”将真实企业产品与本项目的业务场景、功能和实现教学连接起来。资料核查日期为 **2026-12-18**，优先研究中美知名互联网企业，并补充软件、硬件、工业、金融和媒体企业。
+
+| 研究分组 | 企业分组 | 产品记录 | 资料来源 |
+| -------- | -------- | -------- | -------- |
+| 中国     | 46       | 125      | 126      |
+| 美国     | 67       | 153      | 137      |
+| 合计     | **113**  | **278**  | **263**  |
+
+中国覆盖腾讯、字节跳动、阿里巴巴、蚂蚁、百度、网易、360、京东、拼多多、快手、哔哩哔哩，以及金山办公、华为、联想、统信 / 深度、东方财富、中望和福昕等企业。美国覆盖 Microsoft / GitHub、Google、Apple、Amazon、Meta、Adobe、Salesforce、OpenAI、Anthropic，以及游戏、工业设计、安全和金融产品企业。完整企业名单与产品明细见 [DESKTOP_PRODUCTS](docs/DESKTOP_PRODUCTS.md)。
+
+每款产品记录包含 **名称与别名、企业与主体关系、简介、领域、产品类型、主要功能、桌面平台、交付形式、产品状态、技术声明、来源、核查日期和关联业务场景**。技术声明进一步区分外壳、语言、界面、引擎与服务，并保留平台、版本和历史范围。
+
+当前包含 **238 条独立桌面应用记录、40 条套件组件记录**；同一产品的系统版本合为一条，集团内品牌和收购关系写入主体说明。状态分别为 244 条官网提供、23 条条件提供、1 条已停止服务、10 条需进一步核实。资料来源中 258 条已读取、4 条为检索线索、1 条待读取核实；这些数量描述公开资料核查，没有代表实际安装验证。
+
+**41 款产品具有至少一项可引用的技术资料，237 款保留“未确认”。** 例如新版 Windows Teams 的 WebView2 / React、历史 Slack 的 Electron、Chrome 的 Chromium / Blink，以及 Deepin 工具的 C++ / Qt / DTK 都有明确的证据范围。产品跨平台、外观相似或存在公开 SDK，不能单独用于确定整个客户端的技术栈。
+
+![企业桌面产品库：企业、产品与证据](docs/assets/desktop-products.png)
+
+推荐按下面的顺序使用：
+
+1. 搜索公司、产品、别名或功能，通过国家、企业类型、领域、平台、形态和状态组合筛选。
+2. 用技术名称、技术证据类别和资料读取级别缩小范围，打开产品详情核对技术的实际适用范围。
+3. 选择最多四款产品并列比较，或切换“企业覆盖表”查看一个企业的完整产品组。
+4. 从产品详情跳转到关联业务场景，继续查看场景功能表、课程与代表实验。
+5. 在桌面客户端导出全部当前筛选结果的 CSV，或导出企业、产品、来源组成的完整 JSON，供离线研究。网页预览支持查阅和打开来源，文件导出使用原生保存对话框。
+
+数据与界面共享 [schema.ts](shared/desktop-products/schema.ts)、[中国资料](shared/desktop-products/china.ts)、[美国资料](shared/desktop-products/us.ts) 和 [查询 / 导出入口](shared/desktop-products/index.ts)。补充产品时，先添加来源与核查范围，再关联企业、产品和业务场景；修改后执行 `npm run docs:products` 重建完整静态表，再执行 `npm run check`，验证实体关系、证据和导出内容。生成脚本只整理本地数据，在线资料需要维护者另行核查。
+
+当前目录覆盖多类企业和产品家族，后续可以继续补充长尾产品与新的技术证据；完整收录规则、字段说明、三张静态表和资料索引都保存在 [研究文档](docs/DESKTOP_PRODUCTS.md)。
+
 ## 架构与源码阅读
 
 ```mermaid
@@ -304,13 +342,14 @@ flowchart LR
 
 | 目录 / 入口                                                                                                | 职责与阅读重点                                                |
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [src/App.tsx](src/App.tsx)                                                                                 | 应用框架、14 个页面入口、导航、命令搜索与独立窗口             |
+| [src/App.tsx](src/App.tsx)                                                                                 | 应用框架、15 个页面入口、导航、命令搜索与独立窗口             |
 | [src/data/curriculum.ts](src/data/curriculum.ts)                                                           | 70 项课程、覆盖状态与四条路线                                 |
 | [src/pages](src/pages)                                                                                     | 学习、工作区、原生、工程与业务页面                            |
 | [src/business](src/business)                                                                               | 公式 / WAV / 游戏规则引擎，Canvas、媒体、编辑器和连接实验     |
 | [src/hybrid](src/hybrid)                                                                                   | Chromium WASM、WebGL2 / WebGPU 计算样例                       |
 | [shared/contracts.ts](shared/contracts.ts)                                                                 | 开放动作、Bridge、Result / Event 与工作区类型                 |
 | [shared/business-catalog.ts](shared/business-catalog.ts)                                                   | 场景、规范功能、关系和官方来源的唯一数据源                    |
+| [shared/desktop-products](shared/desktop-products) / [Products.tsx](src/pages/Products.tsx)                | 企业与产品资料、技术证据、检索、比较、导出与场景导航          |
 | [shared/business-contracts.ts](shared/business-contracts.ts)                                               | 19 个业务动作与持久化 / 渲染视图 DTO                          |
 | [electron/main.ts](electron/main.ts) / [preload.ts](electron/preload.ts)                                   | 生命周期、窗口、安全协议、IPC 调度与隔离桥接                  |
 | [electron/core.ts](electron/core.ts) / [native.ts](electron/native.ts)                                     | 菜单、文件、笔记、系统、网页、媒体与原生实验                  |
@@ -341,6 +380,7 @@ flowchart LR
 | `npm run typecheck`                                                                | 严格 TypeScript 检查                                       |
 | `npm test`                                                                         | Node 核心测试：策略、存储、引擎、子进程、更新、发行        |
 | `npm run check`                                                                    | 类型检查与全部 Node 测试                                   |
+| `npm run docs:products`                                                            | 根据本地研究数据重建完整企业、产品和资料静态表             |
 | `npm run build:wasm`                                                               | 从固定 WAT 编译 WASM                                       |
 | `npm run build:native`                                                             | 为当前平台 / 架构编译 C++ 模块                             |
 | `npm run hybrid:prepare`                                                           | 依次准备 WASM 与 C++；需要编译工具                         |
@@ -374,7 +414,7 @@ npm run test:e2e
 
 修改业务 UI 可在构建后运行 `npm run test:e2e -- --grep business`；修改原生服务、IPC、窗口、文件或更新流程应运行相应 Electron 回归。打包或资源路径变更还应在匹配系统构建并启动应用包。
 
-验证分为核心测试、真实 Electron、应用目录包和公开安装器四层。本次 v1.1.0 本机检查已通过 **114 项 Node 测试、26 项真实 Electron 测试**，工作台 UI 检查无页面异常，macOS arm64 ASAR 包的业务与跨重启保存通过。测试覆盖纯策略、真实磁盘与子进程、双窗口、图像 / 媒体、资源路径和业务状态；GitHub CI 分别检查 Windows、macOS、Linux，并运行独立桌面测试作业。各次 CI、公开安装器与升级的实际结果统一记录在 [VERIFICATION](docs/VERIFICATION.md)。
+验证分为核心测试、真实 Electron、应用目录包和公开安装器四层。当前企业产品库源码已通过 **122 项 Node 测试、27 项真实 Electron 测试**，包含资料关系、证据范围、检索、比较、原生导出和业务场景联动。v1.1.0 的历史本机检查通过 114 项 Node 测试、26 项真实 Electron 测试，工作台 UI 无页面异常，macOS arm64 ASAR 包的业务与跨重启保存通过。测试覆盖纯策略、真实磁盘与子进程、双窗口、图像 / 媒体、资源路径和业务状态；GitHub CI 分别检查 Windows、macOS、Linux，并运行独立桌面测试作业。各次 CI、公开安装器与升级的实际结果统一记录在 [VERIFICATION](docs/VERIFICATION.md)。
 
 自动化测试使用独立临时 profile，只替换系统对话框回答；真实文件、IPC、窗口、图像与媒体播放仍执行。媒体权限、真实设备、通知显示、互联网下载后的系统信任以及安装升级，需要在目标环境另外验证。
 
@@ -509,6 +549,7 @@ macOS 手动更新时先完全退出应用，将新版 `.app` 替换到原来位
 | [CHANGELOG](CHANGELOG.md)                                        | 各版本行为与功能变化                                    |
 | [CAPABILITIES](docs/CAPABILITIES.md)                             | 70 项 Electron 课程、API 与覆盖状态                     |
 | [BUSINESS_SCENARIOS](docs/BUSINESS_SCENARIOS.md)                 | 完整场景表、功能表、对照表、34 个官方来源与十个教学流程 |
+| [DESKTOP_PRODUCTS](docs/DESKTOP_PRODUCTS.md)                     | 中美企业表、278 条产品明细、技术证据与263条来源索引     |
 | [业务后端教学](docs/business/BACKEND_LABS.md)                    | DTO、保存、ICS、聊天、终端与审批实现                    |
 | [业务包验收](docs/business/PACKAGE_ACCEPTANCE.md)                | 包内三表、业务、审批和跨重启检查                        |
 | [HYBRID_TECHNOLOGIES](docs/HYBRID_TECHNOLOGIES.md)               | 15 条接入路线的选择、实现、步骤、边界与七组实验         |
@@ -533,6 +574,7 @@ macOS 手动更新时先完全退出应用，将新版 `.app` 替换到原来位
 | 问题                                     | 建议检查                                                                                                                                                                        |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 已安装旧版，看不到技术融合或业务场景     | 核对应用实际版本；v1.1.0 包含这批功能。源码 `main` 与旧安装包可能不同                                                                                                           |
+| v1.1.0 安装包没有“企业产品库”            | 这项功能属于 `main` 后续新增源码；从源码运行，或先查阅 [完整静态表](docs/DESKTOP_PRODUCTS.md)                                                                                   |
 | `npm ci` 后 Electron 启动等待下载        | 运行 `npm run electron:install`，检查网络、运行时版本和可信镜像；保持下载校验                                                                                                   |
 | C++ 模块缺失、编译失败或打包目标不符     | 检查 Python / C++ 工具链，执行 `hybrid:prepare`；核对主机和目标架构，重新编译陈旧模块                                                                                           |
 | SQLite 检测和系统 `node` 结果不同        | 实验在 Electron 的 Node / Utility 进程运行，以应用内实际检测为准                                                                                                                |

@@ -990,6 +990,87 @@ test('hybrid optional runtimes execute fixed work or report conditions without g
   expect(cancel.cancelled).toEqual([]);
   expect((await success<{ name: string }>(desktop.page, 'app.info')).name).toBe('Electron Lab');
 });
+test('enterprise desktop products filter, compare, export and link to their business scenarios', async ({
+  desktop,
+}, testInfo) => {
+  await desktop.page.getByRole('button', { name: '企业产品库', exact: true }).click();
+  const table = desktop.page.getByRole('table', { name: '中美企业桌面产品表', exact: true });
+  await expect(table).toBeVisible();
+  await desktop.page.getByLabel('企业国家归属', { exact: true }).selectOption('US');
+  await desktop.page.getByLabel('搜索企业产品库', { exact: true }).fill('Slack');
+  await expect(table).toContainText('Slack');
+  await expect(table).toContainText('Salesforce');
+  const slackRow = table
+    .locator('tbody tr')
+    .filter({ has: desktop.page.getByRole('button', { name: 'Slack', exact: true }) })
+    .first();
+  await slackRow.getByRole('button', { name: '产品与证据', exact: true }).click();
+  await expect(desktop.page.getByRole('dialog')).toContainText('技术栈：来源、平台与版本');
+  await expect(desktop.page.getByRole('dialog')).toContainText('Electron');
+  await desktop.page
+    .getByRole('dialog')
+    .getByRole('button', { name: '关闭弹窗', exact: true })
+    .click();
+  await slackRow.getByRole('checkbox').check();
+  await desktop.page.getByRole('button', { name: '比较 1 / 4', exact: true }).click();
+  await expect(
+    desktop.page.getByRole('table', { name: '桌面产品比较表', exact: true }),
+  ).toContainText('Slack');
+  await desktop.page
+    .getByRole('dialog')
+    .getByRole('button', { name: '关闭弹窗', exact: true })
+    .click();
+  const csvPath = path.join(desktop.dataDir, 'slack-research.csv');
+  await mockFileDialogs(desktop.app, csvPath, csvPath);
+  await desktop.page.getByRole('button', { name: '导出筛选 CSV', exact: true }).click();
+  await expect(desktop.page.getByRole('status')).toContainText('企业产品资料已导出');
+  const csv = await fs.readFile(csvPath, 'utf8');
+  expect(csv.charCodeAt(0)).toBe(0xfeff);
+  expect(csv).toContain('"Salesforce"');
+  expect(csv).toContain('"Slack"');
+  expect(csv).not.toContain('"QQ"');
+  await desktop.page.getByRole('button', { name: '重置筛选', exact: true }).click();
+  const jsonPath = path.join(desktop.dataDir, 'desktop-products.json');
+  await mockFileDialogs(desktop.app, jsonPath, jsonPath);
+  await desktop.page.getByRole('button', { name: '完整资料 JSON', exact: true }).click();
+  await expect(desktop.page.getByRole('status')).toContainText('企业产品资料已导出');
+  const exported = JSON.parse(await fs.readFile(jsonPath, 'utf8'));
+  expect(exported.schemaVersion).toBe(1);
+  expect(exported.companies.length).toBeGreaterThanOrEqual(50);
+  expect(exported.products.length).toBeGreaterThanOrEqual(120);
+  expect(exported.sources.length).toBeGreaterThan(50);
+  expect(
+    exported.products.every((product: { companyId: string }) =>
+      exported.companies.some((company: { id: string }) => company.id === product.companyId),
+    ),
+  ).toBe(true);
+  await desktop.page.locator('.content-scroll').evaluate((node) => {
+    node.scrollTop = 0;
+  });
+  await desktop.page.screenshot({ path: testInfo.outputPath('desktop-products.png') });
+  await desktop.page.getByRole('tab', { name: '企业覆盖表', exact: true }).click();
+  await expect(
+    desktop.page.getByRole('table', { name: '中美桌面企业覆盖表', exact: true }),
+  ).toBeVisible();
+  await desktop.page.getByLabel('搜索企业产品库', { exact: true }).fill('Slack');
+  await desktop.page.getByRole('button', { name: '查看产品', exact: true }).click();
+  await expect(table).toContainText('Slack');
+  await desktop.page.getByLabel('搜索企业产品库', { exact: true }).fill('Slack');
+  await table
+    .locator('tbody tr')
+    .first()
+    .getByRole('button', { name: '产品与证据', exact: true })
+    .click();
+  await desktop.page
+    .getByRole('dialog')
+    .getByRole('button', { name: '即时通信与团队聊天', exact: true })
+    .click();
+  await expect(
+    desktop.page.getByRole('table', { name: '客户端场景表', exact: true }),
+  ).toContainText('即时通信与团队聊天');
+  await expect(desktop.page.getByLabel('筛选场景', { exact: true })).toHaveValue('im');
+});
+
 test('business tables search, filter, compare and export their actual scenario data', async ({
   desktop,
 }, testInfo) => {

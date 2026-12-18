@@ -9,7 +9,7 @@
     <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-47848f.svg" />
   </p>
   <p><a href="README.md">简体中文</a> · English</p>
-  <p><a href="https://github.com/morinyan/electron-lab/releases/latest">Download</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/BUSINESS_SCENARIOS.md">Business map</a> · <a href="docs/HYBRID_TECHNOLOGIES.md">Integrations</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+  <p><a href="https://github.com/morinyan/electron-lab/releases/latest">Download</a> · <a href="docs/README.md">Documentation</a> · <a href="docs/BUSINESS_SCENARIOS.md">Business map</a> · <a href="docs/HYBRID_TECHNOLOGIES.md">Integrations</a> · <a href="docs/DESKTOP_PRODUCTS.md">Company products</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 </div>
 
 ![Electron Lab learning workspace](docs/assets/overview.png)
@@ -23,6 +23,7 @@
 - [Business scenario map](#business-scenario-map)
 - [Ten practical business labs](#ten-practical-business-labs)
 - [Hybrid technology integrations](#hybrid-technology-integrations)
+- [Company desktop product library](#company-desktop-product-library)
 - [Architecture and source map](#architecture-and-source-map)
 - [Development commands](#development-commands)
 - [Testing and verification](#testing-and-verification)
@@ -43,6 +44,8 @@ Moving a web interface to the desktop introduces process boundaries, native wind
 | Electron capabilities | **70 lessons, 10 categories, 4 recommended paths**                                        | Which API performs the operation, in which process, with which permissions?             |
 | Hybrid technologies   | **15 integration routes, 7 implemented or conditional experiment groups**                 | How do databases, native algorithms, media tools and model services work with Electron? |
 | Business scenarios    | **42 product scenarios, 130 deduplicated features, 466 relationships, 10 practical labs** | What must a user accomplish, and which reusable features support that goal?             |
+
+Current source also adds a **company desktop product library: 113 company groups, 278 product records and 263 sources**, covering Chinese and US businesses and linking their product needs to the classroom. This addition is **not included in the published v1.1.0 installers**. Run the current source to use the page, or read the complete [research tables](docs/DESKTOP_PRODUCTS.md) directly in the repository. No new release is implied by these source changes.
 
 The application exposes **143 allowlisted main-process actions**, including **19 business actions**. Renderer-side Canvas, media, game, WASM and GPU examples also show features that can run without additional privileged IPC. Business research includes **34 primary documentation sources**.
 
@@ -113,22 +116,25 @@ Observe visible behavior, results, events, failures and resource cleanup before 
 
 ## Application pages
 
-| UI entry                          | What you can do                                                                            |
-| --------------------------------- | ------------------------------------------------------------------------------------------ |
-| 学习概览 — Learning overview      | Review progress and recommended paths.                                                     |
-| 能力实验室 — Capability classroom | Search lessons, read principles/code, experiment, bookmark and record completion.          |
-| 技术融合 — Hybrid technologies    | Compare integration routes, detect conditions and run backend/renderer experiments.        |
-| 业务场景地图 — Business map       | Browse three catalogs, filter relationships, compare scenarios and export data.            |
-| 业务实战 — Business labs          | Operate ten examples with purpose, outputs, implementation steps and boundaries.           |
-| 学习笔记 — Notes                  | Create, edit, preview, categorize and export local notes; open an independent note window. |
-| 任务清单 — Tasks                  | Create tasks and manage completion.                                                        |
-| 文件工作台 — Files                | Authorize file reads/writes, import/export and observe changes.                            |
-| 窗口管理 — Windows                | Explore window types, actions, bounds and communication.                                   |
-| 系统与桌面 — System/desktop       | Notifications, tray, Dock/taskbar, themes, shortcuts, displays and native integrations.    |
-| 事件监视器 — Events               | Inspect structured events; chat bodies use directed delivery rather than public broadcast. |
-| 发布与更新 — Releases/updates     | Inspect installed/discovered versions, real checks and the labeled simulation.             |
-| 诊断与日志 — Diagnostics/logs     | Inspect processes, local logs, traces and an isolated crash/recovery experiment.           |
-| 偏好设置 — Settings               | Theme, font size, notifications/tray, shortcut, startup and update-check preferences.      |
+Current source contains **15 main pages**. The company product library below is an addition after the published v1.1.0 release.
+
+| UI entry                          | What you can do                                                                                                       |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 学习概览 — Learning overview      | Review progress and recommended paths.                                                                                |
+| 能力实验室 — Capability classroom | Search lessons, read principles/code, experiment, bookmark and record completion.                                     |
+| 技术融合 — Hybrid technologies    | Compare integration routes, detect conditions and run backend/renderer experiments.                                   |
+| 业务场景地图 — Business map       | Browse three catalogs, filter relationships, compare scenarios and export data.                                       |
+| 业务实战 — Business labs          | Operate ten examples with purpose, outputs, implementation steps and boundaries.                                      |
+| 企业产品库 — Company products     | Research Chinese/US desktop products, inspect technical evidence, compare up to four products and export the catalog. |
+| 学习笔记 — Notes                  | Create, edit, preview, categorize and export local notes; open an independent note window.                            |
+| 任务清单 — Tasks                  | Create tasks and manage completion.                                                                                   |
+| 文件工作台 — Files                | Authorize file reads/writes, import/export and observe changes.                                                       |
+| 窗口管理 — Windows                | Explore window types, actions, bounds and communication.                                                              |
+| 系统与桌面 — System/desktop       | Notifications, tray, Dock/taskbar, themes, shortcuts, displays and native integrations.                               |
+| 事件监视器 — Events               | Inspect structured events; chat bodies use directed delivery rather than public broadcast.                            |
+| 发布与更新 — Releases/updates     | Inspect installed/discovered versions, real checks and the labeled simulation.                                        |
+| 诊断与日志 — Diagnostics/logs     | Inspect processes, local logs, traces and an isolated crash/recovery experiment.                                      |
+| 偏好设置 — Settings               | Theme, font size, notifications/tray, shortcut, startup and update-check preferences.                                 |
 
 **Cmd/Ctrl+K** opens the command palette; `/` does so outside an input. **Escape** closes the palette/result panel and can close the remote document view. Native menus and shortcuts provide other desktop entry points. The configurable global shortcut defaults to `CommandOrControl+Shift+L`; conflicts/platform conditions are reported.
 
@@ -248,6 +254,44 @@ Try SQLite → C++/WASM → Python → FFmpeg → GPU → local model as conditi
 
 Read [Hybrid technologies](docs/HYBRID_TECHNOLOGIES.md) and the focused guides for [helpers](docs/hybrid/MULTILINGUAL_HELPERS.md), [data/media](docs/hybrid/DATA_AND_MEDIA.md), [AI/GPU](docs/hybrid/AI_AND_GPU.md), and [devices/sync/plugins](docs/hybrid/DEVICES_SYNC_PLUGINS.md).
 
+## Company desktop product library
+
+![Chinese and US company desktop product library](docs/assets/desktop-products.png)
+
+The current source includes “企业产品库”, a browsable research catalog of desktop clients from well-known Chinese and US enterprises. Internet businesses are the priority, with additional software, hardware, industrial, media and financial companies. Use it to compare the tasks behind office suites, messaging clients, creative tools, AI workspaces, developer tools, file utilities, security software, gaming platforms and engineering or trading applications. The page is a source addition after **v1.1.0**; the existing public installers do not contain it.
+
+The **2026-12-18** research snapshot contains **113 company groups, 278 product records and 263 sources**:
+
+| Coverage      | Company groups | Product records |
+| ------------- | -------------- | --------------- |
+| China         | 46             | 125             |
+| United States | 67             | 153             |
+| Total         | **113**        | **278**         |
+
+**41 products have at least one documented technical claim**. Source verification separately records **258 read sources, 4 search leads and 1 unverified source**. These counts describe public research records; they do not claim that complete proprietary stacks, every current version or all installation paths have been verified.
+
+Delivery is labeled for **238 independent desktop app records and 40 suite components**. Status distinguishes **244 available, 23 conditionally available, 1 discontinued and 10 needing further verification**. “Available” means that the recorded official material provides the product or an entry point; installation, login, execution and upgrading still require separate checks.
+
+| Record fields                                      | What they let you study                                                                                           |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Company, country, company type and ownership notes | The operating entity or group behind a product, including acquisitions and cross-border brands.                   |
+| Product name, aliases and description              | Public names, renamed products and the user task each product serves.                                             |
+| Domain, product type, delivery and status          | Business purpose, independent app versus suite component, and current, conditional or discontinued availability.  |
+| Platforms and main features                        | Windows/macOS/Linux scope and the combination of functions that supports the product.                             |
+| Technical claims                                   | Shell, language, UI, engine or service, with confidence, supporting sources and platform/version/component scope. |
+| Sources and research date                          | Product pages, documentation, engineering posts, public code and release information, with reading status.        |
+| Related scenario IDs                               | A route into this project's business map and representative implementation labs.                                  |
+
+Search by company, product, alias, feature or technology. Filter by China/US grouping, company type or company, domain, platform, delivery, product status, specific technology, technical evidence and source verification. Product and company views expose the same catalog from different starting points. Select **up to four products** for a side-by-side comparison; each product detail panel shows feature summaries, individual technical claims, supporting links and related business scenarios. Follow a scenario into the business map to inspect reusable features and the matching labs.
+
+“导出筛选 CSV” exports **every filtered product across all pages**. “完整资料 JSON” exports the full catalog, including companies, products, sources, research date and methodology. CSV cells are quoted and protected against accidental spreadsheet formula interpretation. Native file export requires Electron; browser preview supports browsing, comparison and opening public sources. The catalog queries bundled public records; it does not scan installed applications or require accounts for the researched products.
+
+Company country is a research grouping based on the recorded originating or operating entity, with headquarters and ownership qualifications where relevant. It is not a claim that every engineer, investor, subsidiary or user has that nationality. Subsidiaries and brands can share one group; renamed products use aliases rather than inflating the counts. Windows/macOS/Linux variants are one product record, and suite components are labeled explicitly, so product counts are not counts of unique installers.
+
+Unknown frameworks remain **unknown**. A cross-platform interface does not prove Electron; Chromium/Blink, WebView2, React and WebRTC describe different layers. Official engineering statements and public source support only their stated version, platform, date and component. For example, classic Teams' Electron architecture and newer Windows Teams' WebView2 architecture have separate scopes; Discord Phoenix's Rust early access does not establish every stable client's stack. Source reading status is separate from technical confidence, and an official download link does not prove a successful installation or upgrade.
+
+Read the complete [company, product and source tables](docs/DESKTOP_PRODUCTS.md) without launching the app. To contribute, update the typed records in [shared/desktop-products](shared/desktop-products), preserve stable IDs and primary-source references, then run `npm run docs:products` to regenerate the document snapshot and indexes. The catalog is designed to grow as evidence becomes available and does not claim to exhaust every Chinese or US desktop product.
+
 ## Architecture and source map
 
 ```mermaid
@@ -268,22 +312,25 @@ Renderer calls `window.electronLab.invoke(...)`, checks `LabResult` and subscrib
 
 The production UI loads from `lab://app`. Remote views have no privileged application preload. Utility/sidecar isolation supplies lifecycle and failure boundaries; it does not automatically make arbitrary third-party code safe.
 
-| Entry                                                                                                                               | Responsibility                                                            |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [src/App.tsx](src/App.tsx)                                                                                                          | Shell, fourteen-page navigation, command palette and independent windows. |
-| [curriculum.ts](src/data/curriculum.ts) / [hybrid.ts](src/data/hybrid.ts)                                                           | Lessons, integration routes, references and teaching paths.               |
-| [business-catalog.ts](shared/business-catalog.ts) / [business-labs.ts](shared/business-labs.ts) / [seeds](shared/business-seeds.ts) | Catalog, lab metadata and shared quotation sample.                        |
-| [Business.tsx](src/pages/Business.tsx) / [BusinessLab.tsx](src/pages/BusinessLab.tsx) / [src/business](src/business)                | Three tables, matrix/exports and practical renderer engines/UI.           |
-| [contracts.ts](shared/contracts.ts) / [business contracts](shared/business-contracts.ts)                                            | Serializable bridge/results/events, allowlist and DTOs.                   |
-| [preload.ts](electron/preload.ts) / [main.ts](electron/main.ts)                                                                     | Isolated bridge, startup/windows/protocol and dispatch/security.          |
-| [core.ts](electron/core.ts) / [native.ts](electron/native.ts)                                                                       | Workspace/files/menus, system/media/diagnostic operations.                |
-| [store.ts](electron/store.ts) / [business-store.ts](electron/business-store.ts)                                                     | Snapshots, serialized atomic transactions and recovery.                   |
-| [business.ts](electron/business.ts) / [business-policy.ts](electron/business-policy.ts)                                             | Calendar/chat, fixed diagnostics and approved workflow.                   |
-| [hybrid-runtime.ts](electron/hybrid-runtime.ts) / [hybrid-compute.ts](electron/hybrid-compute.ts)                                   | Fixed jobs, SQLite/native/WASM and optional runtime services.             |
-| [native/compute](native/compute) / [resources/hybrid](resources/hybrid)                                                             | C++/WAT, fixed workers/scripts and target resources.                      |
-| [updater.ts](electron/updater.ts)                                                                                                   | Real/simulated state and platform installation policy.                    |
-| [scripts](scripts) / [tests](tests)                                                                                                 | Build/release/acceptance and policy/storage/engine/Electron regressions.  |
-| [.github/workflows](.github/workflows)                                                                                              | Platform CI, installer builds, provenance verification and drafts.        |
+| Entry                                                                                                                                           | Responsibility                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [src/App.tsx](src/App.tsx)                                                                                                                      | Shell, fifteen-page navigation, command palette and independent windows.                            |
+| [curriculum.ts](src/data/curriculum.ts) / [hybrid.ts](src/data/hybrid.ts)                                                                       | Lessons, integration routes, references and teaching paths.                                         |
+| [business-catalog.ts](shared/business-catalog.ts) / [business-labs.ts](shared/business-labs.ts) / [seeds](shared/business-seeds.ts)             | Catalog, lab metadata and shared quotation sample.                                                  |
+| [Business.tsx](src/pages/Business.tsx) / [BusinessLab.tsx](src/pages/BusinessLab.tsx) / [src/business](src/business)                            | Three tables, matrix/exports and practical renderer engines/UI.                                     |
+| [Products.tsx](src/pages/Products.tsx)                                                                                                          | Product/company views, filters, technical evidence, four-product comparison and exports.            |
+| [Desktop schema](shared/desktop-products/schema.ts) / [China data](shared/desktop-products/china.ts) / [US data](shared/desktop-products/us.ts) | Typed companies, product records, technical claims and dated sources.                               |
+| [Desktop index](shared/desktop-products/index.ts) / [document generator](scripts/update-desktop-products-docs.ts)                               | Catalog queries, evidence levels, CSV/JSON, explicit research hosts and the complete static tables. |
+| [contracts.ts](shared/contracts.ts) / [business contracts](shared/business-contracts.ts)                                                        | Serializable bridge/results/events, allowlist and DTOs.                                             |
+| [preload.ts](electron/preload.ts) / [main.ts](electron/main.ts)                                                                                 | Isolated bridge, startup/windows/protocol and dispatch/security.                                    |
+| [core.ts](electron/core.ts) / [native.ts](electron/native.ts)                                                                                   | Workspace/files/menus, system/media/diagnostic operations.                                          |
+| [store.ts](electron/store.ts) / [business-store.ts](electron/business-store.ts)                                                                 | Snapshots, serialized atomic transactions and recovery.                                             |
+| [business.ts](electron/business.ts) / [business-policy.ts](electron/business-policy.ts)                                                         | Calendar/chat, fixed diagnostics and approved workflow.                                             |
+| [hybrid-runtime.ts](electron/hybrid-runtime.ts) / [hybrid-compute.ts](electron/hybrid-compute.ts)                                               | Fixed jobs, SQLite/native/WASM and optional runtime services.                                       |
+| [native/compute](native/compute) / [resources/hybrid](resources/hybrid)                                                                         | C++/WAT, fixed workers/scripts and target resources.                                                |
+| [updater.ts](electron/updater.ts)                                                                                                               | Real/simulated state and platform installation policy.                                              |
+| [scripts](scripts) / [tests](tests)                                                                                                             | Build/release/acceptance and policy/storage/engine/Electron regressions.                            |
+| [.github/workflows](.github/workflows)                                                                                                          | Platform CI, installer builds, provenance verification and drafts.                                  |
 
 [Architecture](docs/ARCHITECTURE.md) explains full operation chains, ownership, state synchronization, grants and cleanup. Lesson code is a teaching excerpt; the full executable implementation is the reference for copying or changing behavior.
 
@@ -291,33 +338,34 @@ The production UI loads from `lab://app`. Remote views have no privileged applic
 
 Run from the repository root. Prepare native resources before tests that load them. The `pack`/`dist` scripts perform preparation themselves.
 
-| Command                                                                            | Purpose                                                                                 |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `npm ci`                                                                           | Install locked dependencies.                                                            |
-| `npm run electron:install`                                                         | Download/verify Electron runtime.                                                       |
-| `npm run dev` / `npm run dev:web`                                                  | Electron development / loopback browser preview.                                        |
-| `npm run build:wasm` / `npm run build:native`                                      | Compile WAT / current platform C++ addon.                                               |
-| `npm run hybrid:prepare`                                                           | Prepare both compute resources.                                                         |
-| `npm run typecheck`                                                                | Strict TypeScript check.                                                                |
-| `npm test`                                                                         | Node policy, storage, engine, target and release tests.                                 |
-| `npm run check`                                                                    | Typecheck followed by Node tests.                                                       |
-| `npm run build`                                                                    | Release policy, main/preload/renderer and artifact checks.                              |
-| `npm run preview` / `npm start`                                                    | Run built application; build first.                                                     |
-| `npm run format` / `npm run format:check`                                          | Apply/check Prettier style.                                                             |
-| `npm run test:e2e`                                                                 | Production Electron regression and business UI tests.                                   |
-| `npm run test:hybrid`                                                              | Electron tests matching hybrid integration.                                             |
-| `npm run test:ui`                                                                  | Workspace UI acceptance script.                                                         |
-| `npm run test:package`                                                             | macOS arm64 ASAR/Fuses/data acceptance; package first.                                  |
-| `npm run test:upgrade -- --help`                                                   | Two downloaded public-release macOS app verifier usage.                                 |
-| `npm run icons`                                                                    | Generate app/tray icons.                                                                |
-| `npm run pack`                                                                     | Current-host application directory.                                                     |
-| `npm run dist`                                                                     | Current-host default installers without publication.                                    |
-| `npm run dist:mac` / `npm run dist:win` / `npm run dist:linux`                     | Compatible-host DMG/ZIP, NSIS or AppImage/DEB.                                          |
-| `npm run dist:release -- mac arm64`                                                | Release assets for a matching target; supported alternatives include win x64/linux x64. |
-| `npm run release:prepare`                                                          | Generate/validate version and release policy.                                           |
-| `npm run release:verify -- --platform mac --arch arm64 --stage release-stage`      | Verify one target into new staging directory.                                           |
-| `npm run release:collect -- --directory release-artifacts --output release-assets` | Validate/combine all five targets.                                                      |
-| `npm run update:server`                                                            | Loopback teaching feed on 127.0.0.1:8848.                                               |
+| Command                                                                            | Purpose                                                                                                    |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `npm ci`                                                                           | Install locked dependencies.                                                                               |
+| `npm run electron:install`                                                         | Download/verify Electron runtime.                                                                          |
+| `npm run dev` / `npm run dev:web`                                                  | Electron development / loopback browser preview.                                                           |
+| `npm run build:wasm` / `npm run build:native`                                      | Compile WAT / current platform C++ addon.                                                                  |
+| `npm run hybrid:prepare`                                                           | Prepare both compute resources.                                                                            |
+| `npm run typecheck`                                                                | Strict TypeScript check.                                                                                   |
+| `npm test`                                                                         | Node policy, storage, engine, target and release tests.                                                    |
+| `npm run check`                                                                    | Typecheck followed by Node tests.                                                                          |
+| `npm run build`                                                                    | Release policy, main/preload/renderer and artifact checks.                                                 |
+| `npm run preview` / `npm start`                                                    | Run built application; build first.                                                                        |
+| `npm run format` / `npm run format:check`                                          | Apply/check Prettier style.                                                                                |
+| `npm run docs:products`                                                            | Regenerate the complete company/product/source tables in docs/DESKTOP_PRODUCTS.md from typed catalog data. |
+| `npm run test:e2e`                                                                 | Production Electron regression and business UI tests.                                                      |
+| `npm run test:hybrid`                                                              | Electron tests matching hybrid integration.                                                                |
+| `npm run test:ui`                                                                  | Workspace UI acceptance script.                                                                            |
+| `npm run test:package`                                                             | macOS arm64 ASAR/Fuses/data acceptance; package first.                                                     |
+| `npm run test:upgrade -- --help`                                                   | Two downloaded public-release macOS app verifier usage.                                                    |
+| `npm run icons`                                                                    | Generate app/tray icons.                                                                                   |
+| `npm run pack`                                                                     | Current-host application directory.                                                                        |
+| `npm run dist`                                                                     | Current-host default installers without publication.                                                       |
+| `npm run dist:mac` / `npm run dist:win` / `npm run dist:linux`                     | Compatible-host DMG/ZIP, NSIS or AppImage/DEB.                                                             |
+| `npm run dist:release -- mac arm64`                                                | Release assets for a matching target; supported alternatives include win x64/linux x64.                    |
+| `npm run release:prepare`                                                          | Generate/validate version and release policy.                                                              |
+| `npm run release:verify -- --platform mac --arch arm64 --stage release-stage`      | Verify one target into new staging directory.                                                              |
+| `npm run release:collect -- --directory release-artifacts --output release-assets` | Validate/combine all five targets.                                                                         |
+| `npm run update:server`                                                            | Loopback teaching feed on 127.0.0.1:8848.                                                                  |
 
 See [Operations](docs/OPERATIONS.md) and [GitHub Releases](docs/GITHUB_RELEASES.md) for detailed setup, contracts and commands.
 
@@ -340,7 +388,7 @@ npm run test:e2e -- --grep business
 
 Node tests cover policies, formulas, real files/concurrency, ICS/messages/approval, native targets and release/update integrity. Electron tests launch the production application with actual windows, IPC, crashes, media, persistence and UI actions. The package verifier runs the ASAR app outside the project working directory.
 
-The v1.1.0 local source checks passed **114 Node tests, 26 real Electron tests, and UI acceptance with zero page errors**. Business package acceptance also checks real navigation/matrix boundaries, quotation/editor/bookmarks across restart, diagnostics, approval/single execution and existing hybrid/Fuses/update behavior. Dated source, CI, installer and upgrade evidence is in [Verification](docs/VERIFICATION.md); local success is not a claim of every target's first-install or device validation.
+The current company catalog source passed **122 Node tests and 27 real Electron tests**, including data integrity, evidence, filtering, comparison, native CSV / JSON export and navigation to business scenarios. For the released **v1.1.0 baseline**, local checks passed 114 Node tests, 26 real Electron tests and UI acceptance with zero page errors. Business package acceptance also checks real navigation/matrix boundaries, quotation/editor/bookmarks across restart, diagnostics, approval/single execution and existing hybrid/Fuses/update behavior. [Verification](docs/VERIFICATION.md) records the dates and distinguishes source, CI, installer and upgrade evidence; local success is not a claim of every target's first-install or device validation.
 
 Tests use temporary profiles and clean up owned processes/data. Dialog answers are replaced for automation; IPC, writes, image decoding, playback and windows remain real. Package/upgrade tests temporarily enable loopback Chromium debugging only for their own launches. Notification presentation, calendar import, hardware, OS trust and actual automatic installation need corresponding environment checks.
 
@@ -475,20 +523,21 @@ Camera/microphone/recording require user action and OS authorization. Logs/dumps
 
 Use [docs/README.md](docs/README.md) for the complete document navigation. Detailed guides are mainly Chinese, sharing source IDs and paths.
 
-| Document                                                                                                                                                                                         | Purpose                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [Chinese README](README.md)                                                                                                                                                                      | Complete project home in Simplified Chinese.                                 |
-| [Capabilities](docs/CAPABILITIES.md)                                                                                                                                                             | 70 lessons and actual API scope.                                             |
-| [Business scenarios](docs/BUSINESS_SCENARIOS.md)                                                                                                                                                 | Complete three tables, sources, ten teaching workflows and acceptance goals. |
-| [Business backend](docs/business/BACKEND_LABS.md) / [package acceptance](docs/business/PACKAGE_ACCEPTANCE.md)                                                                                    | DTO/storage/ICS/chat/diagnostics/approval and actual ASAR acceptance.        |
-| [Hybrid technologies](docs/HYBRID_TECHNOLOGIES.md)                                                                                                                                               | Fifteen routes/seven experiment groups.                                      |
-| [Helpers](docs/hybrid/MULTILINGUAL_HELPERS.md) / [data/media](docs/hybrid/DATA_AND_MEDIA.md) / [AI/GPU](docs/hybrid/AI_AND_GPU.md) / [devices/sync/plugins](docs/hybrid/DEVICES_SYNC_PLUGINS.md) | Focused integration instruction.                                             |
-| [Architecture](docs/ARCHITECTURE.md) / [operations](docs/OPERATIONS.md) / [advanced](docs/ADVANCED.md)                                                                                           | Processes, lifecycles, local work and additional integrations.               |
-| [Release](docs/RELEASE.md) / [GitHub Releases](docs/GITHUB_RELEASES.md)                                                                                                                          | Local/cloud build, staging, provenance, drafts and failure recovery.         |
-| [Signing](docs/SIGNING.md) / [free signing](docs/FREE_SIGNING.md)                                                                                                                                | OS trust, installation conditions, Sigstore and researched SignPath.         |
-| [Upgrade](docs/UPGRADE_TEST.md) / [verification](docs/VERIFICATION.md)                                                                                                                           | Public downloads, replacement tests and dated actual evidence.               |
-| [Changelog](CHANGELOG.md)                                                                                                                                                                        | Versioned changes.                                                           |
-| [Contributing](CONTRIBUTING.md) / [security](SECURITY.md) / [conduct](CODE_OF_CONDUCT.md) / [license](LICENSE)                                                                                   | Project policies.                                                            |
+| Document                                                                                                                                                                                         | Purpose                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| [Chinese README](README.md)                                                                                                                                                                      | Complete project home in Simplified Chinese.                                                      |
+| [Capabilities](docs/CAPABILITIES.md)                                                                                                                                                             | 70 lessons and actual API scope.                                                                  |
+| [Business scenarios](docs/BUSINESS_SCENARIOS.md)                                                                                                                                                 | Complete three tables, sources, ten teaching workflows and acceptance goals.                      |
+| [Company desktop products](docs/DESKTOP_PRODUCTS.md)                                                                                                                                             | Complete Chinese/US company and product tables, technical evidence, methodology and source index. |
+| [Business backend](docs/business/BACKEND_LABS.md) / [package acceptance](docs/business/PACKAGE_ACCEPTANCE.md)                                                                                    | DTO/storage/ICS/chat/diagnostics/approval and actual ASAR acceptance.                             |
+| [Hybrid technologies](docs/HYBRID_TECHNOLOGIES.md)                                                                                                                                               | Fifteen routes/seven experiment groups.                                                           |
+| [Helpers](docs/hybrid/MULTILINGUAL_HELPERS.md) / [data/media](docs/hybrid/DATA_AND_MEDIA.md) / [AI/GPU](docs/hybrid/AI_AND_GPU.md) / [devices/sync/plugins](docs/hybrid/DEVICES_SYNC_PLUGINS.md) | Focused integration instruction.                                                                  |
+| [Architecture](docs/ARCHITECTURE.md) / [operations](docs/OPERATIONS.md) / [advanced](docs/ADVANCED.md)                                                                                           | Processes, lifecycles, local work and additional integrations.                                    |
+| [Release](docs/RELEASE.md) / [GitHub Releases](docs/GITHUB_RELEASES.md)                                                                                                                          | Local/cloud build, staging, provenance, drafts and failure recovery.                              |
+| [Signing](docs/SIGNING.md) / [free signing](docs/FREE_SIGNING.md)                                                                                                                                | OS trust, installation conditions, Sigstore and researched SignPath.                              |
+| [Upgrade](docs/UPGRADE_TEST.md) / [verification](docs/VERIFICATION.md)                                                                                                                           | Public downloads, replacement tests and dated actual evidence.                                    |
+| [Changelog](CHANGELOG.md)                                                                                                                                                                        | Versioned changes.                                                                                |
+| [Contributing](CONTRIBUTING.md) / [security](SECURITY.md) / [conduct](CODE_OF_CONDUCT.md) / [license](LICENSE)                                                                                   | Project policies.                                                                                 |
 
 ## Troubleshooting
 

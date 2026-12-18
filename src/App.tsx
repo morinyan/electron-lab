@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   LibraryBig,
   BriefcaseBusiness,
+  Building2,
   ListTodo,
   Loader2,
   Maximize2,
@@ -49,6 +50,7 @@ import { APP_VERSION } from './version';
 import { Hybrid } from './pages/Hybrid';
 import { Business } from './pages/Business';
 import { BusinessLab } from './pages/BusinessLab';
+import { Products } from './pages/Products';
 interface NavItem {
   id: Page;
   title: string;
@@ -65,6 +67,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
       { id: 'hybrid', title: '技术融合', icon: Layers3 },
       { id: 'business', title: '业务场景地图', icon: LibraryBig },
       { id: 'businessLab', title: '业务实战', icon: BriefcaseBusiness },
+      { id: 'products', title: '企业产品库', icon: Building2 },
     ],
   },
   {
@@ -196,10 +199,13 @@ function DesktopApp({
       body = <Hybrid {...props} technologyId={lessonId} />;
       break;
     case 'business':
-      body = <Business {...props} />;
+      body = <Business {...props} scenarioId={lessonId} />;
       break;
     case 'businessLab':
       body = <BusinessLab {...props} labId={lessonId} />;
+      break;
+    case 'products':
+      body = <Products {...props} />;
       break;
     case 'notes':
       body = <Notes {...props} />;

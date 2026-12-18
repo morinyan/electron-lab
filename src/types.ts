@@ -5,6 +5,7 @@ export type Page =
   | 'hybrid'
   | 'business'
   | 'businessLab'
+  | 'products'
   | 'notes'
   | 'tasks'
   | 'files'
