@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "electron-updater": "6.8.11",
-    "lucide-react": "1.93.0",
+    "lucide-react": "1.94.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "semver": "^7.8.6"
